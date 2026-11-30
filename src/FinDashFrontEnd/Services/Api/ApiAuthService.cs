@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using FinDashFrontEnd.Models;
@@ -11,9 +12,17 @@ namespace FinDashFrontEnd.Services.Api;
 public sealed class ApiAuthService(HttpClient http) : IAuthService
 {
     public const string TokenKey = "findash_token";
+    const string EmailKey = "findash_email";
+    const string ExpiresKey = "findash_expires";
+
+    // Campo y no propiedad: EndExpiredSession lo cambia con Interlocked porque AlertPoller
+    // llama a la API desde otro hilo.
+    string? _email;
 
     public bool IsSignedIn => Email is not null;
-    public string? Email { get; private set; }
+    public string? Email => Volatile.Read(ref _email);
+
+    public event EventHandler? SessionExpired;
 
     public Task<OperationResult> LoginAsync(string email, string password) =>
         SignInAsync("api/auth/login", email, password);
@@ -23,9 +32,47 @@ public sealed class ApiAuthService(HttpClient http) : IAuthService
 
     public Task LogoutAsync()
     {
-        Email = null;
-        SecureStorage.Default.Remove(TokenKey);
+        Volatile.Write(ref _email, null);
+        ClearStorage();
         return Task.CompletedTask;
+    }
+
+    public async Task<bool> RestoreSessionAsync()
+    {
+        try
+        {
+            var token = await SecureStorage.Default.GetAsync(TokenKey);
+            var email = await SecureStorage.Default.GetAsync(EmailKey);
+            var expires = await SecureStorage.Default.GetAsync(ExpiresKey);
+            if (!string.IsNullOrEmpty(token) && !string.IsNullOrEmpty(email)
+                && DateTimeOffset.TryParse(expires, CultureInfo.InvariantCulture, DateTimeStyles.None, out var expiresAt)
+                && expiresAt > DateTimeOffset.UtcNow.AddMinutes(1))
+            {
+                Volatile.Write(ref _email, email);
+                return true;
+            }
+        }
+        catch (Exception)
+        {
+            // SecureStorage puede fallar si Android cambió las llaves del Keystore: se pide login.
+        }
+        ClearStorage();
+        return false;
+    }
+
+    public void EndExpiredSession()
+    {
+        // Varias llamadas pueden recibir 401 a la vez; solo la primera avisa.
+        if (Interlocked.Exchange(ref _email, null) is null) return;
+        ClearStorage();
+        SessionExpired?.Invoke(this, EventArgs.Empty);
+    }
+
+    static void ClearStorage()
+    {
+        SecureStorage.Default.Remove(TokenKey);
+        SecureStorage.Default.Remove(EmailKey);
+        SecureStorage.Default.Remove(ExpiresKey);
     }
 
     async Task<OperationResult> SignInAsync(string path, string email, string password)
@@ -37,7 +84,9 @@ public sealed class ApiAuthService(HttpClient http) : IAuthService
 
             var auth = (await response.Content.ReadFromJsonAsync<AuthResponse>())!;
             await SecureStorage.Default.SetAsync(TokenKey, auth.Token);
-            Email = auth.Email;
+            await SecureStorage.Default.SetAsync(EmailKey, auth.Email);
+            await SecureStorage.Default.SetAsync(ExpiresKey, auth.ExpiresAt.ToString("O", CultureInfo.InvariantCulture));
+            Volatile.Write(ref _email, auth.Email);
             return OperationResult.Success;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)

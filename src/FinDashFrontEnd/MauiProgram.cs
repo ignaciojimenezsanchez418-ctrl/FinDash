@@ -1,6 +1,6 @@
 ﻿using FinDashFrontEnd.Services;
 using FinDashFrontEnd.Services.Api;
-using FinDashFrontEnd.Services.Mock;
+using FinDashFrontEnd.Services.Notifications;
 using FinDashFrontEnd.ViewModels;
 using FinDashFrontEnd.Views;
 using LiveChartsCore.SkiaSharpView.Maui;
@@ -40,15 +40,20 @@ public static class MauiProgram
 
         RemoveNativeInputChrome();
 
-        // Servicios. Auth ya usa la API; los demás siguen siendo Mock* hasta conectarlos (US-108).
         var services = builder.Services;
         services.AddSingleton(new HttpClient { BaseAddress = new Uri(ApiBaseUrl), Timeout = TimeSpan.FromSeconds(15) });
+        services.AddSingleton<ApiClient>();
         services.AddSingleton<ISettingsService, SettingsService>();
-        services.AddSingleton<MockBackend>();
         services.AddSingleton<IAuthService, ApiAuthService>();
-        services.AddSingleton<IMarketService, MockMarketService>();
-        services.AddSingleton<IPortfolioService, MockPortfolioService>();
-        services.AddSingleton<IAlertService, MockAlertService>();
+        services.AddSingleton<IMarketService, ApiMarketService>();
+        services.AddSingleton<IPortfolioService, ApiPortfolioService>();
+        services.AddSingleton<IAlertService, ApiAlertService>();
+#if ANDROID
+        services.AddSingleton<ILocalNotifier, AndroidNotifier>();
+#else
+        services.AddSingleton<ILocalNotifier, NoopNotifier>();
+#endif
+        services.AddSingleton<AlertPoller>();
 
         // Pantallas y ViewModels.
         services.AddTransient<LoginPage>().AddTransient<LoginViewModel>();

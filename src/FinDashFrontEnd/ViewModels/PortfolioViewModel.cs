@@ -1,10 +1,15 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FinDashFrontEnd.Helpers;
 using FinDashFrontEnd.Models;
 using FinDashFrontEnd.Services;
+using FinDashFrontEnd.Theme;
+using LiveChartsCore;
+using LiveChartsCore.SkiaSharpView;
+using LiveChartsCore.SkiaSharpView.Painting;
 
 namespace FinDashFrontEnd.ViewModels;
 
@@ -19,12 +24,31 @@ public sealed class TransactionRowViewModel
     public required ICommand OpenCommand { get; init; }
 }
 
+/// <summary>Una fila de la leyenda de la dona: color, nombre, monto y porcentaje.</summary>
+public sealed class AllocationRowViewModel
+{
+    public required string Name { get; init; }
+    public required string ValueText { get; init; }
+    public required string PctText { get; init; }
+    public required Color Color { get; init; }
+}
+
 public partial class PortfolioViewModel(IMarketService market, IPortfolioService portfolio, ISettingsService settings) : ViewModelBase
 {
+    // Máximo de porciones con nombre; desde la sexta posición se agrupan en "Otros".
+    const int MaxSlices = 5;
+    static readonly string[] SliceColorKeys = ["Series1Color", "Series2Color", "Series3Color", "Series4Color", "Series5Color"];
+
     public IList<string> TabOptions { get; } = ["Posiciones", "Movimientos"];
 
     public ObservableCollection<AssetRowViewModel> Holdings { get; } = [];
     public ObservableCollection<TransactionRowViewModel> Transactions { get; } = [];
+    public ObservableCollection<AllocationRowViewModel> Allocation { get; } = [];
+
+    [ObservableProperty] private ISeries[] allocationSeries = [];
+    [ObservableProperty] private bool showAllocation;
+    [ObservableProperty] private string allocationCountText = string.Empty;
+    [ObservableProperty] private string allocationDescription = string.Empty;
 
     [ObservableProperty] private string valueText = string.Empty;
     [ObservableProperty] private string valueSecondaryText = string.Empty;
@@ -47,7 +71,61 @@ public partial class PortfolioViewModel(IMarketService market, IPortfolioService
     {
         ShowHoldings = HasData && TabIndex == 0;
         ShowTransactions = HasData && TabIndex == 1;
+        // Con un solo activo la dona sería un anillo entero: no aporta nada.
+        ShowAllocation = ShowHoldings && Allocation.Count >= 2;
     }
+
+    /// <summary>Dona de distribución (US-503): qué parte del valor actual está en cada activo.</summary>
+    void BuildAllocation(PortfolioSummary summary, Currency cur, decimal fx)
+    {
+        Allocation.Clear();
+        AllocationSeries = [];
+
+        var holdings = summary.Holdings.Where(h => h.ValueCrc > 0).OrderByDescending(h => h.ValueCrc).ToList();
+        var total = holdings.Sum(h => h.ValueCrc);
+        if (holdings.Count == 0 || total <= 0) return;
+
+        // Hasta 5 porciones con nombre; si hay más, las 4 mayores y el resto en "Otros".
+        var named = holdings.Count <= MaxSlices ? holdings : holdings.Take(MaxSlices - 1).ToList();
+        var slices = named
+            .Select((h, i) => (Name: h.Asset.IsFx ? "Dólares" : h.Asset.Name, Crc: h.ValueCrc, ColorKey: SliceColorKeys[i]))
+            .ToList();
+        if (holdings.Count > MaxSlices)
+            slices.Add(("Otros", holdings.Skip(MaxSlices - 1).Sum(h => h.ValueCrc), "SeriesOtherColor"));
+
+        foreach (var s in slices)
+        {
+            Allocation.Add(new AllocationRowViewModel
+            {
+                Name = s.Name,
+                ValueText = Fmt.Money(s.Crc, cur, fx),
+                PctText = Share(s.Crc, total),
+                Color = ThemeManager.Get(s.ColorKey),
+            });
+        }
+
+        // El borde del color de la tarjeta deja una separación de 2 px entre porciones.
+        var gap = ThemeManager.GetSk("SurfaceColor");
+        AllocationSeries = slices
+            .Select(s => (ISeries)new PieSeries<double>
+            {
+                Name = s.Name,
+                Values = [(double)s.Crc],
+                InnerRadius = 60,
+                CornerRadius = 4,
+                HoverPushout = 0,
+                Fill = new SolidColorPaint(ThemeManager.GetSk(s.ColorKey)),
+                Stroke = new SolidColorPaint(gap, 2),
+            })
+            .ToArray();
+
+        AllocationCountText = holdings.Count.ToString(CultureInfo.InvariantCulture);
+        AllocationDescription = "Distribución del portafolio: "
+            + string.Join(", ", Allocation.Select(a => $"{a.Name} {a.PctText}"));
+    }
+
+    static string Share(decimal part, decimal total) =>
+        (part / total * 100).ToString("0.0", Fmt.Nfi) + " %";
 
     public async Task LoadAsync(bool force = false)
     {
@@ -85,6 +163,7 @@ public partial class PortfolioViewModel(IMarketService market, IPortfolioService
                     OpenCommand = new AsyncRelayCommand(() => GoToAsync($"asset?id={id}")),
                 });
             }
+            BuildAllocation(summary, cur, fx);
 
             Transactions.Clear();
             for (var i = 0; i < txs.Count; i++)
@@ -109,6 +188,7 @@ public partial class PortfolioViewModel(IMarketService market, IPortfolioService
             HasData = txs.Count > 0;
             IsEmpty = !HasData;
             UpdateTabs();
+            ErrorMessage = null;
         }
         catch (Exception ex)
         {

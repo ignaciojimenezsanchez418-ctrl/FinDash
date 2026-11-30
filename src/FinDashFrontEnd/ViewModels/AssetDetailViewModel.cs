@@ -66,8 +66,15 @@ public partial class AssetDetailViewModel(IMarketService market, IPortfolioServi
         var asset = market.GetAsset(_assetId);
         if (asset is null) return;
 
+        ErrorMessage = null;
+        if (await TryAsync(() => LoadDataAsync(asset), "No se pudo cargar el activo."))
+            await LoadChartAsync();
+    }
+
+    async Task LoadDataAsync(Asset asset)
+    {
         var snapshot = await market.GetSnapshotAsync();
-        var quote = snapshot.Quotes[asset.Id];
+        var quote = snapshot.Quotes.GetValueOrDefault(asset.Id);
         var cur = settings.BaseCurrency;
         var fx = snapshot.Fx.Buy;
 
@@ -83,14 +90,21 @@ public partial class AssetDetailViewModel(IMarketService market, IPortfolioServi
             FxBuyText = Fmt.Price(snapshot.Fx.Buy, Currency.CRC);
             FxSellText = Fmt.Price(snapshot.Fx.Sell, Currency.CRC);
         }
+        else if (quote is null)
+        {
+            // El servidor todavía no tiene precio de este activo.
+            PriceText = "—";
+            PriceSecondaryText = "Sin precio por ahora";
+        }
         else
         {
             var other = cur == Currency.CRC ? Currency.USD : Currency.CRC;
             PriceText = Fmt.Money(quote.PriceCrc, cur, fx);
             PriceSecondaryText = $"≈ {Fmt.Money(quote.PriceCrc, other, fx)} {other}";
         }
-        ChangeText = $"{Fmt.Change(quote.Change24hPct)} en 24 h";
-        ChangePositive = quote.Change24hPct >= 0;
+        var change24h = quote?.Change24hPct ?? snapshot.Fx.Change24hPct;
+        ChangeText = quote is null && !asset.IsFx ? "—" : $"{Fmt.Change(change24h)} en 24 h";
+        ChangePositive = change24h >= 0;
         IsOffline = snapshot.IsOffline;
         UpdatedText = (snapshot.IsOffline ? "Sin conexión · datos de " : "Actualizado ") + Fmt.Ago(snapshot.UpdatedAt);
 
@@ -111,18 +125,37 @@ public partial class AssetDetailViewModel(IMarketService market, IPortfolioServi
 
         var watchlist = await market.GetWatchlistAsync();
         SetWatchlist(watchlist.Contains(asset.Id));
-
-        await LoadChartAsync();
     }
 
     partial void OnRangeIndexChanged(int value) => _ = LoadChartAsync();
 
+    int _chartRequest;
+
     async Task LoadChartAsync()
     {
+        // Si el usuario cambia de rango antes de que llegue la respuesta, solo vale la última.
+        var request = ++_chartRequest;
         IsChartLoading = true;
-        var points = await market.GetHistoryAsync(_assetId, (ChartRange)RangeIndex);
+
+        IReadOnlyList<PricePoint> points;
+        try
+        {
+            points = await market.GetHistoryAsync(_assetId, (ChartRange)RangeIndex);
+        }
+        catch (Exception ex)
+        {
+            if (request != _chartRequest) return;
+            Series = [];
+            HighText = LowText = RangeChangeText = string.Empty;
+            IsChartLoading = false;
+            ErrorMessage = "No se pudo cargar la gráfica. " + ex.Message;
+            return;
+        }
+
+        if (request != _chartRequest) return;
         if (points.Count == 0)
         {
+            Series = [];
             IsChartLoading = false;
             return;
         }
@@ -168,9 +201,11 @@ public partial class AssetDetailViewModel(IMarketService market, IPortfolioServi
     [RelayCommand]
     private async Task ToggleWatchlistAsync()
     {
-        if (InWatchlist) await market.RemoveFromWatchlistAsync(_assetId);
-        else await market.AddToWatchlistAsync(_assetId);
-        SetWatchlist(!InWatchlist);
+        ErrorMessage = null;
+        var ok = await TryAsync(
+            () => InWatchlist ? market.RemoveFromWatchlistAsync(_assetId) : market.AddToWatchlistAsync(_assetId),
+            "No se pudo actualizar la lista.");
+        if (ok) SetWatchlist(!InWatchlist);
     }
 
     [RelayCommand]

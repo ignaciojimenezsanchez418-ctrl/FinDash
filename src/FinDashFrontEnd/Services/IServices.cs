@@ -13,6 +13,15 @@ public interface IAuthService
     Task<OperationResult> LoginAsync(string email, string password);
     Task<OperationResult> RegisterAsync(string email, string password);
     Task LogoutAsync();
+
+    /// <summary>Al abrir la app: recupera la sesión guardada. true si el token sigue vigente.</summary>
+    Task<bool> RestoreSessionAsync();
+
+    /// <summary>La API rechazó el token (401): borra la sesión y avisa con SessionExpired.</summary>
+    void EndExpiredSession();
+
+    /// <summary>Se dispara una sola vez cuando la sesión vence mientras se usa la app.</summary>
+    event EventHandler? SessionExpired;
 }
 
 public interface IMarketService

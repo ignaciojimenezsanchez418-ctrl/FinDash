@@ -1,13 +1,19 @@
 ﻿using FinDashFrontEnd.Services;
+using FinDashFrontEnd.Services.Notifications;
 using FinDashFrontEnd.Theme;
 
 namespace FinDashFrontEnd;
 
 public partial class App : Application
 {
-    public App(ISettingsService settings)
+    readonly IAuthService _auth;
+
+    public App(ISettingsService settings, IAuthService auth, AlertPoller alertPoller)
     {
         InitializeComponent();
+        _auth = auth;
+        _auth.SessionExpired += OnSessionExpired;
+        alertPoller.Start();
         UserAppTheme = settings.Theme;
 #if DEBUG
         // Atajo de desarrollo: FINDASH_THEME=Light o Dark fuerza el tema.
@@ -19,7 +25,9 @@ public partial class App : Application
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        var window = new Window(new AppShell()) { Title = "FinDash CR" };
+        var shell = new AppShell();
+        shell.Loaded += OnShellLoaded;
+        var window = new Window(shell) { Title = "FinDash CR" };
 #if WINDOWS
         // En Windows se abre con tamaño de teléfono para revisar la UI.
         window.Width = 420;
@@ -27,4 +35,31 @@ public partial class App : Application
 #endif
         return window;
     }
+
+    /// <summary>Si hay una sesión guardada y vigente, entra directo a Inicio sin pedir login.</summary>
+    async void OnShellLoaded(object? sender, EventArgs e)
+    {
+        var shell = (Shell)sender!;
+        shell.Loaded -= OnShellLoaded;
+#if DEBUG
+        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FINDASH_START_ROUTE"))) return;
+#endif
+        try
+        {
+            if (await _auth.RestoreSessionAsync()) await shell.GoToAsync("//main/home");
+        }
+        catch (Exception)
+        {
+            // Si algo falla se queda en el login, que es la pantalla inicial.
+        }
+    }
+
+    /// <summary>La API rechazó el token: vuelve al login y explica por qué.</summary>
+    void OnSessionExpired(object? sender, EventArgs e) =>
+        MainThread.BeginInvokeOnMainThread(async () =>
+        {
+            if (Shell.Current is not { } shell) return;
+            await shell.GoToAsync("//login");
+            await shell.DisplayAlertAsync("Sesión vencida", "Su sesión expiró. Inicie sesión de nuevo.", "Aceptar");
+        });
 }

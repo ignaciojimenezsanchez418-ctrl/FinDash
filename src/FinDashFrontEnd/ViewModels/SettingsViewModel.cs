@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FinDashFrontEnd.Models;
 using FinDashFrontEnd.Services;
+using FinDashFrontEnd.Theme;
 
 namespace FinDashFrontEnd.ViewModels;
 
@@ -53,7 +54,12 @@ public partial class SettingsViewModel : ViewModelBase
     {
         var theme = value switch { 1 => AppTheme.Light, 2 => AppTheme.Dark, _ => AppTheme.Unspecified };
         _settings.Theme = theme;
-        if (Application.Current is { } app) app.UserAppTheme = theme;
+        if (Application.Current is { } app)
+        {
+            app.UserAppTheme = theme;
+            // Se aplica aquí también, sin depender de que llegue RequestedThemeChanged.
+            ThemeManager.Apply(app);
+        }
     }
 
     partial void OnSimulateOfflineChanged(bool value) => _settings.SimulateOffline = value;
