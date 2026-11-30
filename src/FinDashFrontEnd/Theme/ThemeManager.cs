@@ -22,7 +22,17 @@ public static class ThemeManager
     public static void Initialize(Application app)
     {
         Apply(app);
-        app.RequestedThemeChanged += (_, _) => Apply(app);
+        // RequestedThemeChanged es un evento débil de MAUI: guarda el manejador con una referencia
+        // débil a su objeto. Una lambda que captura variables vive en un objeto que nadie más
+        // referencia, el GC lo recolecta y el evento deja de llegar sin error. Un método estático
+        // no tiene objeto, así que nunca se pierde.
+        app.RequestedThemeChanged += OnRequestedThemeChanged;
+    }
+
+    static void OnRequestedThemeChanged(object? sender, AppThemeChangedEventArgs e)
+    {
+        var app = sender as Application ?? Application.Current;
+        if (app is not null) Apply(app);
     }
 
     public static void Apply(Application app)
