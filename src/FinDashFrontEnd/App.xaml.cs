@@ -27,6 +27,9 @@ public partial class App : Application
     {
         var shell = new AppShell();
         shell.Loaded += OnShellLoaded;
+        // Si se tocó una notificación antes de tener sesión, el detalle del activo se abre en
+        // cuanto la app llega a Inicio (tras restaurar la sesión o iniciar sesión) (US-404).
+        shell.Navigated += (_, _) => _ = NotificationRouter.TryOpenPendingAsync();
         var window = new Window(shell) { Title = "FinDash CR" };
 #if WINDOWS
         // En Windows se abre con tamaño de teléfono para revisar la UI.

@@ -24,15 +24,22 @@ public sealed class AndroidNotifier : ILocalNotifier
         return AreEnabled;
     }
 
-    public void Show(int id, string title, string message)
+    public void Show(int id, string title, string message, string? assetId = null)
     {
         if (!AreEnabled) return;
 
         if (Manager.GetNotificationChannel(ChannelId) is null)
             Manager.CreateNotificationChannel(new NotificationChannel(ChannelId, "Alertas de precio", NotificationImportance.High));
 
+        // Intent explícito a MainActivity y no el de "abrir la app" del lanzador: con ese, si la
+        // app ya está abierta Android solo la trae al frente y no entrega el activo (US-404).
+        // SingleTop + ClearTop reutilizan la pantalla abierta y llaman a OnNewIntent.
         var context = AppContext;
-        var intent = context.PackageManager!.GetLaunchIntentForPackage(context.PackageName!)!;
+        var intent = new Intent(context, typeof(MainActivity))
+            .AddFlags(ActivityFlags.SingleTop | ActivityFlags.ClearTop);
+        if (!string.IsNullOrEmpty(assetId)) intent.PutExtra(NotificationRouter.AssetIdExtra, assetId);
+
+        // El requestCode (id) distinto por notificación evita que una reemplace el activo de otra.
         var pending = PendingIntent.GetActivity(context, id, intent, PendingIntentFlags.Immutable | PendingIntentFlags.UpdateCurrent);
 
         var notification = new Notification.Builder(context, ChannelId)

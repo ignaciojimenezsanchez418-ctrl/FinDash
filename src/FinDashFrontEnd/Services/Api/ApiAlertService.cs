@@ -76,7 +76,7 @@ public sealed class ApiAlertService(ApiClient api, IMarketService market, ILocal
     {
         var name = market.GetAsset(e.AssetId)?.ShortName ?? e.AssetId;
         var verb = e.Condition == AlertCondition.Above ? "subió de" : "bajó de";
-        notifier.Show(e.Id.GetHashCode(), $"{name} {verb} {Fmt.Price(e.Threshold, e.Currency)}", $"Precio actual: {Fmt.Price(e.PriceAtTrigger, e.Currency)}");
+        notifier.Show(e.Id.GetHashCode(), $"{name} {verb} {Fmt.Price(e.Threshold, e.Currency)}", $"Precio actual: {Fmt.Price(e.PriceAtTrigger, e.Currency)}", e.AssetId);
     }
 
     sealed record FiredEvent(
