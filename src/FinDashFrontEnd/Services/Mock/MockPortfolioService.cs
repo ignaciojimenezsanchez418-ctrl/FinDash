@@ -91,6 +91,7 @@ public sealed class MockPortfolioService(MockBackend db) : IPortfolioService
         db.Transactions.Where(t => t.AssetId == assetId)
             .Sum(t => t.Type == TxType.Buy ? t.Quantity : -t.Quantity);
 
-    static decimal ToCrc(decimal amount, Transaction t) =>
-        t.PriceCurrency == Currency.CRC ? amount : amount * t.FxRate;
+    // FxRate = 0 significa "el servidor pone el de esa fecha"; el mock usa el de hoy.
+    decimal ToCrc(decimal amount, Transaction t) =>
+        t.PriceCurrency == Currency.CRC ? amount : amount * (t.FxRate > 0 ? t.FxRate : db.FxBuy);
 }

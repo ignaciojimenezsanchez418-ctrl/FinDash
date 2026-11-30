@@ -8,7 +8,7 @@
              Shell.PresentationMode="ModalAnimated"
              Title="Agregar activo">
 
-    <Grid RowDefinitions="Auto,Auto,*" Padding="16,16,16,0" RowSpacing="16">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="16,16,16,0" RowSpacing="16">
 
         <Grid ColumnDefinitions="*,Auto">
             <Label Text="Agregar activo" Style="{StaticResource TitleText}" VerticalOptions="Center"
@@ -28,7 +28,9 @@
             </Grid>
         </Border>
 
-        <CollectionView Grid.Row="2" ItemsSource="{Binding Results}" SelectionMode="None">
+        <Label Grid.Row="2" Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" Style="{StaticResource ErrorText}" />
+
+        <CollectionView Grid.Row="3" ItemsSource="{Binding Results}" SelectionMode="None">
             <CollectionView.EmptyView>
                 <Label Text="Sin resultados. Pruebe con otro nombre o símbolo." Style="{StaticResource CaptionText}"
                        HorizontalTextAlignment="Center" Margin="0,32" />

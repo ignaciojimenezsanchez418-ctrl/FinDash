@@ -39,7 +39,13 @@ public partial class AlertEditViewModel(IAlertService alerts, IMarketService mar
     public async Task LoadAsync()
     {
         if (_loaded) return;
-        _loaded = true;
+        ErrorMessage = null;
+        // Si falla, se reintenta la próxima vez que aparezca la pantalla.
+        _loaded = await TryAsync(LoadDataAsync, "No se pudo cargar la alerta.");
+    }
+
+    async Task LoadDataAsync()
+    {
         _snapshot = await market.GetSnapshotAsync();
 
         if (_alertId is { } id && await alerts.GetAsync(id) is { } alert)
@@ -75,7 +81,11 @@ public partial class AlertEditViewModel(IAlertService alerts, IMarketService mar
     void UpdateReference()
     {
         if (SelectedAsset is null || _snapshot is null) return;
-        var q = _snapshot.Quotes[SelectedAsset.Id];
+        if (!_snapshot.Quotes.TryGetValue(SelectedAsset.Id, out var q))
+        {
+            ReferenceText = "Sin precio actual";
+            return;
+        }
         var price = Currency == Currency.USD ? q.PriceUsd : q.PriceCrc;
         ReferenceText = $"Hoy: {Fmt.Price(price, Currency)}";
         if (!IsEditing && string.IsNullOrEmpty(ThresholdText)) ThresholdText = Fmt.Input(price);
@@ -88,18 +98,24 @@ public partial class AlertEditViewModel(IAlertService alerts, IMarketService mar
         if (SelectedAsset is null) { ErrorMessage = "Elija un activo."; return; }
         if (!Fmt.TryParse(ThresholdText, out var threshold) || threshold <= 0) { ErrorMessage = "Escriba un monto mayor a cero."; return; }
 
-        var existing = _alertId is { } id ? await alerts.GetAsync(id) : null;
-        var alert = existing ?? new PriceAlert { AssetId = SelectedAsset.Id };
-        alert.AssetId = SelectedAsset.Id;
-        alert.Condition = ConditionIndex == 0 ? AlertCondition.Above : AlertCondition.Below;
-        alert.Threshold = threshold;
-        alert.Currency = Currency;
-        alert.IsActive = true;
-
+        var asset = SelectedAsset;
+        OperationResult? result = null;
         IsBusy = true;
-        var result = await alerts.SaveAsync(alert);
+        await TryAsync(async () =>
+        {
+            var existing = _alertId is { } id ? await alerts.GetAsync(id) : null;
+            // Al editar se conserva si estaba encendida o apagada (igual que el backend).
+            // Una alerta nueva nace encendida (valor por defecto de PriceAlert).
+            var alert = existing ?? new PriceAlert { AssetId = asset.Id };
+            alert.AssetId = asset.Id;
+            alert.Condition = ConditionIndex == 0 ? AlertCondition.Above : AlertCondition.Below;
+            alert.Threshold = threshold;
+            alert.Currency = Currency;
+            result = await alerts.SaveAsync(alert);
+        }, "No se pudo guardar la alerta.");
         IsBusy = false;
 
+        if (result is null) return; // TryAsync ya mostró el error
         if (!result.Ok)
         {
             ErrorMessage = result.Error;
@@ -114,7 +130,8 @@ public partial class AlertEditViewModel(IAlertService alerts, IMarketService mar
         if (_alertId is not { } id) return;
         var confirm = await Shell.Current.DisplayAlertAsync("Eliminar alerta", "Esta alerta dejará de avisar.", "Eliminar", "Cancelar");
         if (!confirm) return;
-        await alerts.DeleteAsync(id);
-        await GoToAsync("..");
+        ErrorMessage = null;
+        if (await TryAsync(() => alerts.DeleteAsync(id), "No se pudo eliminar la alerta."))
+            await GoToAsync("..");
     }
 }

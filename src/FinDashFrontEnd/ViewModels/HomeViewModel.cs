@@ -111,6 +111,7 @@ public partial class HomeViewModel(IMarketService market, IPortfolioService port
             IsEmpty = !HasItems;
             IsLoadingFirst = false;
             IsLoaded = true;
+            ErrorMessage = null;
         }
         catch (Exception ex)
         {

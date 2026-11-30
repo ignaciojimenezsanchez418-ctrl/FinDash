@@ -33,4 +33,11 @@ public sealed class MockAuthService : IAuthService
         Email = null;
         return Task.CompletedTask;
     }
+
+    // La sesión de prueba vive solo en memoria: nunca hay una guardada ni vence.
+    public Task<bool> RestoreSessionAsync() => Task.FromResult(false);
+
+    public void EndExpiredSession() => Email = null;
+
+    public event EventHandler? SessionExpired { add { } remove { } }
 }

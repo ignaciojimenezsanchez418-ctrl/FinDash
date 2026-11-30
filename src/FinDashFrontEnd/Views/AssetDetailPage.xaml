@@ -25,6 +25,7 @@
             <VerticalStackLayout Padding="16,8,16,24" Spacing="16">
 
                 <c:NoticeBanner IsVisible="{Binding IsOffline}" Text="{Binding UpdatedText}" />
+                <Label Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" Style="{StaticResource ErrorText}" />
 
                 <!-- Precio -->
                 <VerticalStackLayout Spacing="6">

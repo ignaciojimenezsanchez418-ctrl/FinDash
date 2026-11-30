@@ -48,8 +48,10 @@ public partial class TransactionViewModel(IMarketService market, IPortfolioServi
     public async Task LoadAsync()
     {
         if (_loaded) return;
-        _loaded = true;
-        _snapshot = await market.GetSnapshotAsync();
+        ErrorMessage = null;
+        // Si falla, se reintenta la próxima vez que aparezca la pantalla.
+        _loaded = await TryAsync(async () => _snapshot = await market.GetSnapshotAsync(), "No se pudieron cargar los precios.");
+        if (!_loaded) return;
         SelectedAsset ??= market.Assets.FirstOrDefault(a => !a.IsFx);
         await OnAssetOrTypeChangedAsync();
     }
@@ -81,7 +83,13 @@ public partial class TransactionViewModel(IMarketService market, IPortfolioServi
         CanChooseCurrency = !asset.IsFx;
         if (asset.IsFx) CurrencyIndex = 1;
 
-        _available = await portfolio.GetQuantityAsync(asset.Id);
+        decimal available = 0;
+        if (!await TryAsync(async () => available = await portfolio.GetQuantityAsync(asset.Id), "No se pudo consultar el saldo."))
+            return;
+        // Si el usuario cambió de activo mientras llegaba la respuesta, esta ya no aplica.
+        if (SelectedAsset != asset) return;
+
+        _available = available;
         AvailableText = _available > 0
             ? $"Disponible: {Fmt.Qty(_available, asset)}"
             : Type == TxType.Sell ? "No hay saldo de este activo para vender." : string.Empty;
@@ -97,10 +105,16 @@ public partial class TransactionViewModel(IMarketService market, IPortfolioServi
         decimal price;
         if (asset.IsFx)
             price = Type == TxType.Buy ? _snapshot.Fx.Sell : _snapshot.Fx.Buy; // se compra a venta, se vende a compra
+        else if (_snapshot.Quotes.TryGetValue(asset.Id, out var q))
+        {
+            price = PriceCurrency == Currency.USD ? q.PriceUsd : q.PriceCrc;
+        }
         else
         {
-            var q = _snapshot.Quotes[asset.Id];
-            price = PriceCurrency == Currency.USD ? q.PriceUsd : q.PriceCrc;
+            // Sin precio en el servidor: el usuario escribe el precio a mano.
+            PriceHint = "Sin precio actual. Escriba el precio de la operación.";
+            Recalculate();
+            return;
         }
         UnitPriceText = Fmt.Input(price);
         PriceHint = asset.IsFx
@@ -140,8 +154,13 @@ public partial class TransactionViewModel(IMarketService market, IPortfolioServi
         if (!string.IsNullOrWhiteSpace(FeeText) && (!Fmt.TryParse(FeeText, out fee) || fee < 0)) { ErrorMessage = "La comisión no es válida."; return; }
         if (HasQuantityError) return;
 
+        // Con fecha de hoy se manda el tipo de cambio actual. Con fecha pasada se manda 0 y el
+        // servidor usa el tipo de cambio guardado de esa fecha (docs/backend.md).
+        var fxRate = Date.Date == DateTime.Today ? _snapshot?.Fx.Buy ?? 0 : 0;
+
+        OperationResult? result = null;
         IsBusy = true;
-        var result = await portfolio.AddTransactionAsync(new Transaction
+        await TryAsync(async () => result = await portfolio.AddTransactionAsync(new Transaction
         {
             AssetId = asset.Id,
             Type = Type,
@@ -150,10 +169,11 @@ public partial class TransactionViewModel(IMarketService market, IPortfolioServi
             PriceCurrency = PriceCurrency,
             Fee = fee,
             Date = Date,
-            FxRate = _snapshot?.Fx.Buy ?? 1,
-        });
+            FxRate = fxRate,
+        }), "No se pudo guardar.");
         IsBusy = false;
 
+        if (result is null) return; // TryAsync ya mostró el error
         if (!result.Ok)
         {
             ErrorMessage = result.Error;

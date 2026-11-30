@@ -47,8 +47,19 @@ public partial class SearchAssetViewModel(IMarketService market) : ViewModelBase
 
     async Task SearchAsync()
     {
-        var results = await market.SearchAsync(Query);
-        var watchlist = await market.GetWatchlistAsync();
+        var query = Query;
+        IReadOnlyList<Asset> results = [];
+        IReadOnlyList<string> watchlist = [];
+        ErrorMessage = null;
+        var ok = await TryAsync(async () =>
+        {
+            results = await market.SearchAsync(query);
+            watchlist = await market.GetWatchlistAsync();
+        }, "No se pudo buscar.");
+
+        // Si el texto cambió mientras llegaba la respuesta, la búsqueda nueva manda.
+        if (!ok || query != Query) return;
+
         Results.Clear();
         foreach (var asset in results)
             Results.Add(new SearchResultViewModel(asset, watchlist.Contains(asset.Id), ToggleAsync));
@@ -57,8 +68,10 @@ public partial class SearchAssetViewModel(IMarketService market) : ViewModelBase
 
     async Task ToggleAsync(SearchResultViewModel item)
     {
-        if (item.IsAdded) await market.RemoveFromWatchlistAsync(item.Asset.Id);
-        else await market.AddToWatchlistAsync(item.Asset.Id);
-        item.IsAdded = !item.IsAdded;
+        ErrorMessage = null;
+        var ok = await TryAsync(
+            () => item.IsAdded ? market.RemoveFromWatchlistAsync(item.Asset.Id) : market.AddToWatchlistAsync(item.Asset.Id),
+            "No se pudo actualizar la lista.");
+        if (ok) item.IsAdded = !item.IsAdded;
     }
 }

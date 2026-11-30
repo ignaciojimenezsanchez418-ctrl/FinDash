@@ -109,6 +109,7 @@ public partial class PortfolioViewModel(IMarketService market, IPortfolioService
             HasData = txs.Count > 0;
             IsEmpty = !HasData;
             UpdateTabs();
+            ErrorMessage = null;
         }
         catch (Exception ex)
         {

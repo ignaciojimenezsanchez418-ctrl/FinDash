@@ -11,7 +11,7 @@ public sealed class ApiException(string message, HttpStatusCode? status = null) 
     public HttpStatusCode? Status { get; } = status;
 }
 
-public sealed class ApiClient(HttpClient http)
+public sealed class ApiClient(HttpClient http, IAuthService auth)
 {
     const string NetworkError = "No se pudo conectar con el servidor. Revise su conexión.";
     const string GenericError = "No se pudo completar la solicitud. Intente de nuevo.";
@@ -50,6 +50,12 @@ public sealed class ApiClient(HttpClient http)
         }
 
         if (response.IsSuccessStatusCode) return response;
+
+        // Token vencido o inválido: se cierra la sesión y la app vuelve al login. Solo si el token
+        // rechazado sigue siendo el guardado (no uno viejo de antes de volver a iniciar sesión).
+        if (response.StatusCode == HttpStatusCode.Unauthorized && !string.IsNullOrEmpty(token)
+            && await SecureStorage.Default.GetAsync(ApiAuthService.TokenKey) == token)
+            auth.EndExpiredSession();
 
         using (response)
         {

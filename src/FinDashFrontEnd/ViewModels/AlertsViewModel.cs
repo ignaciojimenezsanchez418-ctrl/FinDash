@@ -106,6 +106,7 @@ public partial class AlertsViewModel(IAlertService alerts, IMarketService market
             NoFired = !HasFired;
             var activeCount = list.Count(a => a.IsActive);
             ActiveCountText = activeCount == 1 ? "1 encendida" : $"{activeCount} encendidas";
+            ErrorMessage = null;
         }
         catch (Exception ex)
         {
