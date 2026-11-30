@@ -60,6 +60,27 @@
     <Color x:Key="WarnSoftLight">#FEF3C7</Color>
     <Color x:Key="WarnSoftDark">#3A2A0A</Color>
 
+    <!--
+        Series de gráficas (dona del portafolio, US-503). Orden fijo: azul, naranja, aqua,
+        amarillo, magenta. Validado para daltonismo entre porciones vecinas (incluido el cierre
+        del anillo) en ambos temas. Verde y rojo NO se usan: aquí significan ganancia y pérdida.
+        En claro, naranja/aqua/amarillo/magenta tienen poco contraste con el fondo: por eso la
+        dona siempre va con su leyenda (nombre, monto y porcentaje).
+    -->
+    <Color x:Key="Series1Light">#257DE0</Color>
+    <Color x:Key="Series1Dark">#338CED</Color>
+    <Color x:Key="Series2Light">#F47230</Color>
+    <Color x:Key="Series2Dark">#E76624</Color>
+    <Color x:Key="Series3Light">#00B894</Color>
+    <Color x:Key="Series3Dark">#00A888</Color>
+    <Color x:Key="Series4Light">#F2A600</Color>
+    <Color x:Key="Series4Dark">#D28E05</Color>
+    <Color x:Key="Series5Light">#EE7FAC</Color>
+    <Color x:Key="Series5Dark">#E24D8B</Color>
+    <!-- "Otros": gris neutro, no compite con las series -->
+    <Color x:Key="SeriesOtherLight">#A3ABB8</Color>
+    <Color x:Key="SeriesOtherDark">#5B6475</Color>
+
     <!-- Igual en ambos temas -->
     <Color x:Key="TransparentColor">Transparent</Color>
 

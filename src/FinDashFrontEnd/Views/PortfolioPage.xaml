@@ -4,6 +4,7 @@
              xmlns:vm="clr-namespace:FinDashFrontEnd.ViewModels"
              xmlns:c="clr-namespace:FinDashFrontEnd.Controls"
              xmlns:t="clr-namespace:FinDashFrontEnd.Theme"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Maui;assembly=LiveChartsCore.SkiaSharpView.Maui"
              x:Class="FinDashFrontEnd.Views.PortfolioPage"
              x:DataType="vm:PortfolioViewModel"
              Title="Portafolio">
@@ -38,6 +39,39 @@
                     </Border>
 
                     <c:SegmentedControl Items="{Binding TabOptions}" SelectedIndex="{Binding TabIndex}" IsVisible="{Binding HasData}" />
+
+                    <!-- Distribución (US-503): dona + leyenda con nombre, monto y porcentaje -->
+                    <Border Style="{StaticResource Card}" IsVisible="{Binding ShowAllocation}">
+                        <VerticalStackLayout Spacing="16">
+                            <Label Text="Distribución" Style="{StaticResource SectionText}" />
+                            <Grid HeightRequest="180">
+                                <lvc:PieChart Series="{Binding AllocationSeries}" BackgroundColor="Transparent"
+                                              LegendPosition="Hidden" TooltipPosition="Hidden"
+                                              SemanticProperties.Description="{Binding AllocationDescription}" />
+                                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" InputTransparent="True">
+                                    <Label Text="{Binding AllocationCountText}" Style="{StaticResource MonoStrong}"
+                                           HorizontalTextAlignment="Center" />
+                                    <Label Text="activos" Style="{StaticResource CaptionText}" HorizontalTextAlignment="Center" />
+                                </VerticalStackLayout>
+                            </Grid>
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Allocation}" Spacing="10">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:AllocationRowViewModel">
+                                        <Grid ColumnDefinitions="Auto,*,Auto,56" ColumnSpacing="10">
+                                            <BoxView Color="{Binding Color}" WidthRequest="10" HeightRequest="10" CornerRadius="5"
+                                                     VerticalOptions="Center" />
+                                            <Label Grid.Column="1" Text="{Binding Name}" Style="{StaticResource BodyMedium}"
+                                                   VerticalOptions="Center" LineBreakMode="TailTruncation" />
+                                            <Label Grid.Column="2" Text="{Binding ValueText}" Style="{StaticResource MonoCaption}"
+                                                   VerticalOptions="Center" />
+                                            <Label Grid.Column="3" Text="{Binding PctText}" Style="{StaticResource MonoText}"
+                                                   HorizontalTextAlignment="End" VerticalOptions="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
 
                     <!-- Posiciones -->
                     <Label Text="Valor actual y ganancia o pérdida desde la compra" Style="{StaticResource CaptionText}"

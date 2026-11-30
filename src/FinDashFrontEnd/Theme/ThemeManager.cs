@@ -14,6 +14,7 @@ public static class ThemeManager
         "Bg", "Surface", "Surface2", "Border", "Text", "TextMuted",
         "Primary", "OnPrimary", "PrimarySoft",
         "Gain", "GainSoft", "Loss", "LossSoft", "Warn", "WarnSoft",
+        "Series1", "Series2", "Series3", "Series4", "Series5", "SeriesOther",
     ];
 
     public static event EventHandler? ThemeApplied;
