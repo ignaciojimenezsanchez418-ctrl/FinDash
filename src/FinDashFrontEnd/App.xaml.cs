@@ -1,13 +1,15 @@
 ﻿using FinDashFrontEnd.Services;
+using FinDashFrontEnd.Services.Notifications;
 using FinDashFrontEnd.Theme;
 
 namespace FinDashFrontEnd;
 
 public partial class App : Application
 {
-    public App(ISettingsService settings)
+    public App(ISettingsService settings, AlertPoller alertPoller)
     {
         InitializeComponent();
+        alertPoller.Start();
         UserAppTheme = settings.Theme;
 #if DEBUG
         // Atajo de desarrollo: FINDASH_THEME=Light o Dark fuerza el tema.

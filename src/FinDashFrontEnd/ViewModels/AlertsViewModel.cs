@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using FinDashFrontEnd.Helpers;
 using FinDashFrontEnd.Models;
 using FinDashFrontEnd.Services;
+using FinDashFrontEnd.Services.Notifications;
 
 namespace FinDashFrontEnd.ViewModels;
 
@@ -42,7 +43,7 @@ public sealed class FiredAlertRowViewModel
 }
 
 /// <summary>Alertas activas y disparadas (RF-10, RF-11).</summary>
-public partial class AlertsViewModel(IAlertService alerts, IMarketService market, ISettingsService settings) : ViewModelBase
+public partial class AlertsViewModel(IAlertService alerts, IMarketService market, ISettingsService settings, ILocalNotifier notifier) : ViewModelBase
 {
     public ObservableCollection<AlertRowViewModel> Active { get; } = [];
     public ObservableCollection<FiredAlertRowViewModel> Fired { get; } = [];
@@ -62,8 +63,7 @@ public partial class AlertsViewModel(IAlertService alerts, IMarketService market
             var snapshot = await market.GetSnapshotAsync();
             var list = await alerts.GetAlertsAsync();
             var fired = await alerts.GetFiredAsync();
-            // TODO US-105: consultar el permiso real de notificaciones de Android 13+.
-            NotificationsDenied = settings.SimulateNotificationsDenied;
+            NotificationsDenied = settings.SimulateNotificationsDenied || !notifier.AreEnabled;
 
             Active.Clear();
             for (var i = 0; i < list.Count; i++)
@@ -71,8 +71,7 @@ public partial class AlertsViewModel(IAlertService alerts, IMarketService market
                 var a = list[i];
                 var asset = market.GetAsset(a.AssetId);
                 if (asset is null) continue;
-                var q = snapshot.Quotes[asset.Id];
-                var current = a.Currency == Currency.USD ? q.PriceUsd : q.PriceCrc;
+                var current = snapshot.Quotes.TryGetValue(asset.Id, out var q) ? (a.Currency == Currency.USD ? q.PriceUsd : q.PriceCrc) : 0m;
                 var id = a.Id;
                 Active.Add(new AlertRowViewModel(a.Id, a.IsActive, alerts.SetActiveAsync)
                 {
