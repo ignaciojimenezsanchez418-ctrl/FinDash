@@ -1,6 +1,6 @@
 # FinDash CR · Contratos entre capas
 
-Versión 1 · 16 nov 2026 · Para aprobar a más tardar el miércoles 18 nov.
+Versión final · 7 dic 2026 · Describe la API tal como quedó implementada.
 
 ## 1. Reglas generales
 
@@ -11,7 +11,7 @@ Versión 1 · 16 nov 2026 · Para aprobar a más tardar el miércoles 18 nov.
 | Ids | La app genera el `Guid` de `Transaction` y `PriceAlert` (sus modelos ya lo hacen). La API lo acepta y responde igual si llega repetido. |
 | Errores | `ProblemDetails` (RFC 9457). El mensaje para el usuario va en `detail`, en español. La app lo pasa a `OperationResult.Fail(detail)`. |
 | Autenticación | `Authorization: Bearer <jwt>` en todo excepto `/api/auth/*`. Sin token: 401. El usuario se toma del claim `sub`, nunca del cuerpo. |
-| Llaves | CoinGecko y el secreto JWT solo en user-secrets (local) y en la configuración de App Service (Azure). Nunca en el repositorio ni en la app. |
+| Llaves | La llave de CoinGecko y el secreto JWT solo en user-secrets (local) o en variables de entorno del servidor. Nunca en el repositorio ni en la app. |
 
 ## 2. Endpoints (mapeo 1 a 1 con `Services/IServices.cs` de la app)
 

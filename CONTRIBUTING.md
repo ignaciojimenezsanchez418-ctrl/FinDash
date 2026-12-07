@@ -5,7 +5,7 @@
 | Integrante | Área |
 | --- | --- |
 | Jorge | Arquitectura y backend: estructura de la solución, ASP.NET Core Web API, SQL Server y EF Core, autenticación y autorización, endpoints. |
-| Ignacio | Integraciones y lógica financiera: CoinGecko, BCCR, precios, cálculos del portafolio, lógica de alertas y sus pruebas unitarias. |
+| Ignacio | Integraciones y lógica financiera: CoinGecko, precios y tipo de cambio, cálculos del portafolio, lógica de alertas y sus pruebas unitarias. |
 | David | Aplicación móvil: .NET MAUI, diseño e interfaz, navegación, cliente de la API, caché SQLite, notificaciones locales y gráficas. |
 
 ## Ramas
@@ -46,5 +46,5 @@
 
 ## Seguridad
 
-- Las llaves de CoinGecko y del BCCR, y el secreto JWT, viven solo en la configuración del servidor (user-secrets en local, variables de entorno en la nube). Nunca en el repositorio ni en la app.
+- La llave de CoinGecko y el secreto JWT viven solo en la configuración del servidor (user-secrets en local, variables de entorno en un servidor). Nunca en el repositorio ni en la app.
 - El token de sesión de la app se guarda en SecureStorage.

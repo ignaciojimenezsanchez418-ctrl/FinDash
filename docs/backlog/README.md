@@ -8,6 +8,10 @@ El backlog **vive en GitHub**: cada épica y cada historia es un issue, y el est
 
 Plan oficial: 4 sprints, 25 historias planificadas (97 puntos) y 3 historias fuera del alcance actual. Detalle por sprint e integrante en [`../planificacion.md`](../planificacion.md).
 
+## Estado final (7 dic 2026)
+
+Están terminadas 23 de las 25 historias planificadas. Siguen abiertas US-602 (pruebas del sistema) y US-603 (documentación, video y presentación). Hubo dos cambios de alcance: US-206 usa CoinGecko en vez del BCCR, y US-604 (publicación en la nube) se descartó. El detalle está en [`../planificacion.md`](../planificacion.md#estado-final-7-dic-2026).
+
 ## Épicas
 
 | Épica | Issue | Historias planificadas | Puntos | Fuera de alcance | Archivo |

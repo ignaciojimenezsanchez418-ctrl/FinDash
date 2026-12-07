@@ -2,7 +2,9 @@
 
 Issue de la épica: [#7](https://github.com/ignaciojimenezsanchez418-ctrl/FinDash/issues/7)
 
-Incluye las configuraciones finales, la publicación en la nube, las pruebas, la corrección de errores, la documentación y la presentación.
+Incluye las configuraciones finales, las pruebas, la corrección de errores, la documentación y la presentación.
+
+> **Cambio de alcance (US-604):** la publicación en la nube se descartó. La demostración usa la API en local con el emulador.
 
 > Fuente de verdad: los issues de GitHub. Este archivo es una copia de referencia; el estado de cada historia se lleva en el tablero.
 
