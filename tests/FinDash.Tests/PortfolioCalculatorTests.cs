@@ -220,4 +220,25 @@ public class PortfolioCalculatorTests
             PortfolioCalculator.Validate(Buy(Asset.UsdId, 1, 1, cur: Currency.USD, fx: 500), Today));
         Assert.Null(PortfolioCalculator.Validate(Buy("bitcoin", 1, 1), Today));
     }
+
+    [Theory]
+    [InlineData("0.000000001", "La cantidad admite como máximo 8 decimales.")]   // SQL Server la guardaría como 0
+    [InlineData("1.123456789", "La cantidad admite como máximo 8 decimales.")]
+    [InlineData("10000000000", "La cantidad es demasiado grande.")]               // 11 cifras: no cabe en decimal(18,8)
+    [InlineData("0.00000001", null)]                                               // 1 satoshi
+    [InlineData("1.50000000000", null)]                                            // ceros de más no cuentan
+    [InlineData("9999999999.99999999", null)]
+    public void Cantidad_DebeCaberEnLaBaseDeDatos(string quantity, string? expected)
+    {
+        var qty = decimal.Parse(quantity, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(expected, PortfolioCalculator.Validate(Buy("bitcoin", qty, 1), Today));
+    }
+
+    [Fact]
+    public void PrecioYComision_TambienDebenCaberEnLaBaseDeDatos()
+    {
+        Assert.Equal("El precio admite como máximo 8 decimales.", PortfolioCalculator.Validate(Buy("bitcoin", 1, 0.123456789m), Today));
+        Assert.Equal("El precio es demasiado grande.", PortfolioCalculator.Validate(Buy("bitcoin", 1, 10_000_000_000m), Today));
+        Assert.Equal("La comisión admite como máximo 8 decimales.", PortfolioCalculator.Validate(Buy("bitcoin", 1, 1, fee: 0.000000001m), Today));
+    }
 }

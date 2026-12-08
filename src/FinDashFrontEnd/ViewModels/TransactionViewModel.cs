@@ -83,6 +83,9 @@ public partial class TransactionViewModel(IMarketService market, IPortfolioServi
         CanChooseCurrency = !asset.IsFx;
         if (asset.IsFx) CurrencyIndex = 1;
 
+        // Mientras llega el saldo del activo nuevo no se usa el del anterior: si la consulta falla,
+        // una venta se valida contra 0 y no contra el saldo de otro activo.
+        _available = 0;
         decimal available = 0;
         if (!await TryAsync(async () => available = await portfolio.GetQuantityAsync(asset.Id), "No se pudo consultar el saldo."))
             return;
@@ -123,14 +126,16 @@ public partial class TransactionViewModel(IMarketService market, IPortfolioServi
         Recalculate();
     }
 
+    // Lo mismo que acepta la API: decimal(18,8), hasta 8 decimales y 10 cifras enteras.
+    const int MaxDecimals = 8;
+    const decimal MaxQuantity = 9_999_999_999.99999999m;
+
     void Recalculate()
     {
-        QuantityError = string.Empty;
-        if (Fmt.TryParse(QuantityText, out var qty) && Type == TxType.Sell && qty > _available && SelectedAsset is not null)
-            QuantityError = $"Solo hay {Fmt.Qty(_available, SelectedAsset)} disponibles.";
+        QuantityError = QuantityProblem();
         HasQuantityError = QuantityError.Length > 0;
 
-        if (Fmt.TryParse(QuantityText, out qty) && Fmt.TryParse(UnitPriceText, out var price))
+        if (Fmt.TryParse(QuantityText, out var qty) && Fmt.TryParse(UnitPriceText, out var price))
         {
             Fmt.TryParse(FeeText, out var fee);
             var total = qty * price + (Type == TxType.Buy ? fee : -fee);
@@ -140,6 +145,19 @@ public partial class TransactionViewModel(IMarketService market, IPortfolioServi
         {
             TotalText = "—";
         }
+    }
+
+    /// <summary>Mensaje junto al campo Cantidad mientras se escribe; vacío si está bien o aún no se escribe.</summary>
+    string QuantityProblem()
+    {
+        if (string.IsNullOrWhiteSpace(QuantityText)) return string.Empty;
+        if (!Fmt.TryParse(QuantityText, out var qty)) return "Escriba solo números, por ejemplo 0,015.";
+        if (qty <= 0) return "La cantidad debe ser mayor a cero.";
+        if (decimal.Round(qty, MaxDecimals) != qty) return $"Use como máximo {MaxDecimals} decimales.";
+        if (qty > MaxQuantity) return "La cantidad es demasiado grande.";
+        if (Type == TxType.Sell && SelectedAsset is { } asset && qty > _available)
+            return $"Solo hay {Fmt.Qty(_available, asset)} disponibles.";
+        return string.Empty;
     }
 
     [RelayCommand]
