@@ -57,6 +57,8 @@ public static class Motion
             await Task.WhenAll(
                 card.FadeToAsync(1, 320, Easing.CubicOut),
                 card.TranslateToAsync(0, 0, 420, Easing.SpringOut));
+            // Si algo cortó la animación a medias, la tarjeta igual queda completamente visible.
+            card.Opacity = 1;
         }));
     }
 }

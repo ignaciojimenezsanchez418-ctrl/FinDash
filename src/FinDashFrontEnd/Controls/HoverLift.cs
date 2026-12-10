@@ -12,6 +12,7 @@ namespace FinDashFrontEnd.Controls;
 public static class HoverLift
 {
     const double LiftY = -4, HoverScale = 1.04, PressScale = 0.94;
+    const string HoverAnimation = "HoverLift";
 
     public static readonly BindableProperty IsEnabledProperty = BindableProperty.CreateAttached(
         "IsEnabled", typeof(bool), typeof(HoverLift), false, propertyChanged: OnIsEnabledChanged);
@@ -77,10 +78,16 @@ public static class HoverLift
         if (!GetIsEnabled(view) || view.GetValue(StateProperty) is not LiftState state) return;
         state.Hovered = hovered;
         if (Motion.Reduced) return;
-        view.CancelAnimations();
-        var easing = hovered ? Easing.SpringOut : Easing.CubicOut;
-        _ = view.TranslateToAsync(0, hovered ? LiftY : 0, 220, easing);
-        _ = view.ScaleToAsync(hovered ? HoverScale : 1, 220, easing);
+        // Solo se detiene la animación propia: CancelAnimations() también cortaba la entrada de la
+        // tarjeta (FadeTo) y la dejaba opaca o invisible al volver a Inicio con el mouse encima.
+        view.AbortAnimation(HoverAnimation);
+        double fromY = view.TranslationY, toY = hovered ? LiftY : 0;
+        double fromScale = view.Scale, toScale = hovered ? HoverScale : 1;
+        new Animation(t =>
+        {
+            view.TranslationY = fromY + (toY - fromY) * t;
+            view.Scale = fromScale + (toScale - fromScale) * t;
+        }).Commit(view, HoverAnimation, length: 220, easing: hovered ? Easing.SpringOut : Easing.CubicOut);
     }
 
     static async void Bounce(View view)
