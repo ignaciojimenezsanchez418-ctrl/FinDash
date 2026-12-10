@@ -12,10 +12,12 @@ public sealed class WorkerOptions
 public sealed class PriceOptions
 {
     /// <summary>
-    /// Cada cuánto se piden precios cripto. 5 min: el plan Demo de CoinGecko tiene además un tope
-    /// mensual de llamadas que cada 30–60 s se pasaría.
+    /// Cada cuánto se piden precios cripto, en segundos (mínimo 30, el ritmo del ciclo).
+    /// 300 por defecto: el plan Demo de CoinGecko (con llave) tiene un tope mensual de llamadas
+    /// que cada 30–60 s se pasaría. En desarrollo, sin llave, appsettings.Development.json lo
+    /// baja a 30 para que el ajuste "Actualizar precios cada 30 s" de la app se note.
     /// </summary>
-    public int CryptoRefreshMinutes { get; set; } = 5;
+    public int CryptoRefreshSeconds { get; set; } = 300;
 
     public int FxRefreshHours { get; set; } = 1;
 }
@@ -55,10 +57,12 @@ public sealed class PriceService(
                     // Si falló, se reintenta en 10 min en vez de esperar horas.
                     nextFx = now + (ok ? TimeSpan.FromHours(options.Value.FxRefreshHours) : TimeSpan.FromMinutes(10));
                 }
-                if (now >= nextCrypto)
+                // 1 s de margen: el ciclo es de 30 s y, sin margen, un tick que llega unos
+                // milisegundos antes se saltaría y una pausa de 30 s se volvería de 60.
+                if (now + TimeSpan.FromSeconds(1) >= nextCrypto)
                 {
                     var ok = await refresher.RefreshCryptoAsync(ct);
-                    nextCrypto = now + (ok ? TimeSpan.FromMinutes(options.Value.CryptoRefreshMinutes) : TimeSpan.FromMinutes(1));
+                    nextCrypto = now + (ok ? TimeSpan.FromSeconds(options.Value.CryptoRefreshSeconds) : TimeSpan.FromMinutes(1));
                 }
             }
             catch (Exception ex) when (!ct.IsCancellationRequested)

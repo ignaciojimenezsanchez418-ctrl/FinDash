@@ -55,7 +55,8 @@ El CI falla si alguien cambia el modelo y olvida la migración.
 
 ## Cómo funciona
 
-- **PriceService** pide todas las cripto del catálogo en UNA llamada a CoinGecko cada 5 min y
+- **PriceService** pide todas las cripto del catálogo en UNA llamada a CoinGecko cada 5 min
+  (`Prices:CryptoRefreshSeconds`; en desarrollo cada 30 s, ver abajo) y
   el tipo de cambio cada hora (también de CoinGecko). Guarda cada ciclo en `PriceSnapshots` y en una caché en
   memoria compartida por todos los usuarios. `/api/market/snapshot` lee esa caché y nunca llama
   a CoinGecko (RNF-02).
@@ -80,7 +81,10 @@ El CI falla si alguien cambia el modelo y olvida la migración.
   corregido por su precio en dólares. Da un solo valor (compra = venta) y no es el tipo de cambio
   oficial del BCCR. Hoy la gráfica del dólar muestra solo ayer y hoy.
 - **CoinGecko cada 5 min**, no cada 30–60 s (D2): además del límite por minuto, el plan Demo
-  tiene un tope mensual de llamadas.
+  tiene un tope mensual de llamadas. En desarrollo (la demo, sin llave) `appsettings.Development.json`
+  lo baja a 30 s: la API pública sin llave no tiene tope mensual y son solo 2 llamadas por minuto.
+  Así el ajuste "Actualizar precios cada 30 s / 1 min / 5 min" de la app se nota. Si se usa una
+  llave del plan Demo, conviene volver a 300.
 - **Transacciones en USD:** si la app manda `fxRate` > 0, se guarda ese. Si manda 0, el servidor
   pone el tipo de cambio guardado de esa fecha. Hoy `TransactionViewModel` manda el tipo de cambio
   de HOY aunque la fecha sea pasada, así que conviene mandar 0 cuando la fecha no es hoy.
