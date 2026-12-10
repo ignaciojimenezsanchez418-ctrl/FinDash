@@ -81,7 +81,7 @@ public partial class AssetDetailViewModel(IMarketService market, IPortfolioServi
         IsFx = asset.IsFx;
         Symbol = asset.Symbol;
         Title = asset.IsFx ? "Dólar" : asset.Name;
-        Subtitle = asset.IsFx ? "Tipo de cambio oficial · BCCR" : $"{asset.Symbol} · precio por unidad";
+        Subtitle = asset.IsFx ? "Tipo de cambio · CoinGecko" : $"{asset.Symbol} · precio por unidad";
 
         if (asset.IsFx)
         {

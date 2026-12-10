@@ -3,7 +3,7 @@ namespace FinDashFrontEnd.Models;
 /// <summary>Precio actual de un activo. Para el dólar, PriceCrc es el tipo de cambio de compra.</summary>
 public sealed record Quote(string AssetId, decimal PriceUsd, decimal PriceCrc, decimal Change24hPct);
 
-/// <summary>Tipo de cambio oficial del BCCR (códigos 317 compra y 318 venta).</summary>
+/// <summary>Tipo de cambio USD/CRC que trae la API desde CoinGecko (Tether en colones; compra = venta).</summary>
 public sealed record ExchangeRate(decimal Buy, decimal Sell, decimal Change24hPct);
 
 /// <summary>Lo que devuelve un refresco: tipo de cambio, precios y si vienen de la caché.</summary>

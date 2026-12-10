@@ -53,7 +53,7 @@
                         </Border.GestureRecognizers>
                         <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,*" RowSpacing="12" ColumnSpacing="12">
                             <VerticalStackLayout Grid.ColumnSpan="2" Spacing="2">
-                                <Label Text="Dólar · tipo de cambio BCCR" Style="{StaticResource BodyStrong}" />
+                                <Label Text="Dólar · tipo de cambio CoinGecko" Style="{StaticResource BodyStrong}" />
                                 <Label Text="{Binding UpdatedText}" Style="{StaticResource CaptionText}" />
                             </VerticalStackLayout>
                             <c:ChangeChip Grid.Column="1" Text="{Binding FxChangeText}" IsPositive="{Binding FxChangePositive}"
