@@ -8,7 +8,7 @@ namespace FinDashFrontEnd.Views;
 public partial class HomePage : ContentPage
 {
     readonly HomeViewModel _vm;
-    IDispatcherTimer? _timer;
+    IDispatcherTimer? _timer, _clock;
 
     public HomePage(HomeViewModel vm)
     {
@@ -36,13 +36,20 @@ public partial class HomePage : ContentPage
             Backdrop?.Pulse(); // una onda cada vez que llegan precios nuevos
         };
         _timer.Start();
+
+        // "Actualizado hace X min" avanza cada 15 s aunque el refresco sea cada 5 min.
+        _clock = Dispatcher.CreateTimer();
+        _clock.Interval = TimeSpan.FromSeconds(15);
+        _clock.Tick += (_, _) => _vm.RefreshAgo();
+        _clock.Start();
     }
 
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
         _timer?.Stop();
-        _timer = null;
+        _clock?.Stop();
+        _timer = _clock = null;
         _vm.PropertyChanged -= OnViewModelChanged;
     }
 

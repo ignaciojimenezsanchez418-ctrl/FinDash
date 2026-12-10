@@ -53,6 +53,17 @@ public partial class HomeViewModel(IMarketService market, IPortfolioService port
 
     public int RefreshSeconds => settings.RefreshSeconds;
 
+    DateTimeOffset? _updatedAt;
+
+    /// <summary>Recalcula "Actualizado hace X" sin pedir datos: entre refrescos (hasta 5 min) el texto avanza solo.</summary>
+    public void RefreshAgo()
+    {
+        if (_updatedAt is not { } at) return;
+        var ago = Fmt.Ago(at);
+        UpdatedText = $"Actualizado {ago}";
+        OfflineText = $"Sin conexión · datos de {ago}";
+    }
+
     // Para animar: el patrimonio que se está mostrando y el último precio visto de cada activo.
     decimal? _shownTotalCrc;
     CancellationTokenSource? _countCts;
@@ -88,10 +99,9 @@ public partial class HomeViewModel(IMarketService market, IPortfolioService port
             FxChangeText = Fmt.Change(snapshot.Fx.Change24hPct);
             FxChangePositive = snapshot.Fx.Change24hPct >= 0;
 
-            var ago = Fmt.Ago(snapshot.UpdatedAt);
-            UpdatedText = $"Actualizado {ago}";
+            _updatedAt = snapshot.UpdatedAt;
             IsOffline = snapshot.IsOffline;
-            OfflineText = $"Sin conexión · datos de {ago}";
+            RefreshAgo();
 
             Items.Clear();
             var first = true;
