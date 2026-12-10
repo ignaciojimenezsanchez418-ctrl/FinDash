@@ -22,6 +22,7 @@ public sealed class ApiAlertService(ApiClient api, IMarketService market, ILocal
             if (pending.Count > 0)
             {
                 foreach (var e in pending) Notify(e);
+                AlertSignals.RaiseFired();
                 await api.SendAsync(HttpMethod.Post, "api/alerts/events/delivered", new DeliveredInput(pending.Select(e => e.Id).ToList()));
             }
             return events.Select(e => e.ToModel()).ToList();

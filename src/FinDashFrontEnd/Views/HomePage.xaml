@@ -9,7 +9,7 @@
              Title="Inicio">
 
     <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
-        <ScrollView>
+        <ScrollView Scrolled="OnScrolled">
             <VerticalStackLayout Padding="16,24,16,24" Spacing="16">
 
                 <!-- Encabezado -->
@@ -19,7 +19,8 @@
                         <Label Text="Inicio" Style="{StaticResource TitleText}" SemanticProperties.HeadingLevel="Level1" />
                     </VerticalStackLayout>
                     <Button Grid.Column="1" Text="{x:Static t:Icons.Notifications}" Style="{StaticResource IconButton}"
-                            Command="{Binding OpenAlertsCommand}" SemanticProperties.Description="Ver alertas" />
+                            Command="{Binding OpenAlertsCommand}" SemanticProperties.Description="Ver alertas"
+                        c:BellShake.IsEnabled="True" />
                 </Grid>
 
                 <c:NoticeBanner IsVisible="{Binding IsOffline}" Text="{Binding OfflineText}" />
@@ -33,10 +34,10 @@
                     <Border Style="{StaticResource Skeleton}" HeightRequest="256" />
                 </VerticalStackLayout>
 
-                <VerticalStackLayout IsVisible="{Binding IsLoaded}" Spacing="16">
+                <VerticalStackLayout x:Name="LoadedContent" IsVisible="{Binding IsLoaded}" Spacing="16">
 
                     <!-- Patrimonio total -->
-                    <Border Style="{StaticResource Card}">
+                    <Border Style="{StaticResource HeroCard}">
                         <VerticalStackLayout Spacing="6">
                             <Label Text="Patrimonio total" Style="{StaticResource CaptionText}" />
                             <Label Text="{Binding TotalText}" Style="{StaticResource DisplayText}" />
@@ -47,7 +48,7 @@
                     </Border>
 
                     <!-- Tipo de cambio -->
-                    <Border Style="{StaticResource Card}" Padding="20,16">
+                    <Border Style="{StaticResource Card}" Padding="20,16" c:HoverLift.IsEnabled="True">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding OpenFxCommand}" />
                         </Border.GestureRecognizers>
@@ -83,7 +84,8 @@
                                 <DataTemplate x:DataType="vm:AssetRowViewModel">
                                     <VerticalStackLayout>
                                         <BoxView Style="{StaticResource Divider}" IsVisible="{Binding ShowDivider}" />
-                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,12">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,12" c:HoverLift.IsEnabled="True"
+                                          c:PriceFlash.Direction="{Binding Flash}">
                                             <Grid.GestureRecognizers>
                                                 <TapGestureRecognizer Command="{Binding OpenCommand}" />
                                             </Grid.GestureRecognizers>

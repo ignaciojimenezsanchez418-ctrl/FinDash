@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FinDashFrontEnd.Helpers;
+using FinDashFrontEnd.Controls;
 using FinDashFrontEnd.Models;
 using FinDashFrontEnd.Services;
 
@@ -121,6 +122,7 @@ public partial class AlertEditViewModel(IAlertService alerts, IMarketService mar
             ErrorMessage = result.Error;
             return;
         }
+        await SuccessCheck.ShowAsync();
         await GoToAsync("..");
     }
 

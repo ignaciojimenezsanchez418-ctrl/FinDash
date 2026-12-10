@@ -21,6 +21,7 @@ public partial class SettingsViewModel : ViewModelBase
         baseCurrencyIndex = settings.BaseCurrency == Currency.CRC ? 0 : 1;
         refreshIndex = Math.Max(0, Array.IndexOf(RefreshValues, settings.RefreshSeconds));
         themeIndex = settings.Theme switch { AppTheme.Light => 1, AppTheme.Dark => 2, _ => 0 };
+        reduceMotion = Motion.Reduced;
         simulateOffline = settings.SimulateOffline;
         simulateNotificationsDenied = settings.SimulateNotificationsDenied;
     }
@@ -41,6 +42,7 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty] private int baseCurrencyIndex;
     [ObservableProperty] private int refreshIndex;
     [ObservableProperty] private int themeIndex;
+    [ObservableProperty] private bool reduceMotion;
     [ObservableProperty] private bool simulateOffline;
     [ObservableProperty] private bool simulateNotificationsDenied;
 
@@ -61,6 +63,8 @@ public partial class SettingsViewModel : ViewModelBase
             ThemeManager.Apply(app);
         }
     }
+
+    partial void OnReduceMotionChanged(bool value) => Motion.Reduced = value;
 
     partial void OnSimulateOfflineChanged(bool value) => _settings.SimulateOffline = value;
 

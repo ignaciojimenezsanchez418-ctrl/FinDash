@@ -1,10 +1,12 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FinDashFrontEnd.Helpers;
 using FinDashFrontEnd.Models;
 using FinDashFrontEnd.Services;
+using FinDashFrontEnd.Theme;
 
 namespace FinDashFrontEnd.ViewModels;
 
@@ -19,6 +21,9 @@ public sealed class AssetRowViewModel
     public bool IsPositive { get; init; }
     public bool ShowDivider { get; init; }
     public required ICommand OpenCommand { get; init; }
+
+    /// <summary>1 si el precio subió desde el refresco anterior, -1 si bajó, 0 si no cambió (PriceFlash).</summary>
+    public int Flash { get; init; }
 }
 
 public partial class HomeViewModel(IMarketService market, IPortfolioService portfolio, ISettingsService settings) : ViewModelBase
@@ -48,6 +53,11 @@ public partial class HomeViewModel(IMarketService market, IPortfolioService port
 
     public int RefreshSeconds => settings.RefreshSeconds;
 
+    // Para animar: el patrimonio que se está mostrando y el último precio visto de cada activo.
+    decimal? _shownTotalCrc;
+    CancellationTokenSource? _countCts;
+    readonly Dictionary<string, decimal> _lastPriceCrc = [];
+
     public async Task LoadAsync(bool force = false)
     {
         try
@@ -68,7 +78,7 @@ public partial class HomeViewModel(IMarketService market, IPortfolioService port
             var other = cur == Currency.CRC ? Currency.USD : Currency.CRC;
             var fx = snapshot.Fx.Buy;
 
-            TotalText = Fmt.Money(summary.ValueCrc, cur, fx);
+            _ = CountTotalAsync(summary.ValueCrc, cur, fx);
             TotalSecondaryText = $"≈ {Fmt.Money(summary.ValueCrc, other, fx)} {other}";
             DayChangeText = $"{Fmt.Arrow(summary.DayChangeCrc)} {Fmt.Money(summary.DayChangeCrc, cur, fx, signed: true)} · {Fmt.Pct(summary.DayChangePct)} hoy";
             DayChangePositive = summary.DayChangeCrc >= 0;
@@ -91,6 +101,8 @@ public partial class HomeViewModel(IMarketService market, IPortfolioService port
                 if (asset is null || !snapshot.Quotes.TryGetValue(id, out var quote)) continue;
 
                 var holding = summary.Holdings.FirstOrDefault(h => h.Asset.Id == id);
+                var flash = _lastPriceCrc.TryGetValue(id, out var before) ? Math.Sign(quote.PriceCrc - before) : 0;
+                _lastPriceCrc[id] = quote.PriceCrc;
                 Items.Add(new AssetRowViewModel
                 {
                     Symbol = asset.Symbol,
@@ -102,6 +114,7 @@ public partial class HomeViewModel(IMarketService market, IPortfolioService port
                     ChangeText = Fmt.Change(quote.Change24hPct),
                     IsPositive = quote.Change24hPct >= 0,
                     ShowDivider = !first,
+                    Flash = flash,
                     OpenCommand = new AsyncRelayCommand(() => GoToAsync($"asset?id={id}")),
                 });
                 first = false;
@@ -121,6 +134,37 @@ public partial class HomeViewModel(IMarketService market, IPortfolioService port
         {
             IsRefreshing = false;
         }
+    }
+
+    /// <summary>
+    /// El patrimonio cuenta hasta el valor nuevo en vez de cambiar de golpe (la primera vez, desde
+    /// cero). Si llega otro refresco a medio camino, sigue desde el número que se está mostrando.
+    /// </summary>
+    async Task CountTotalAsync(decimal targetCrc, Currency cur, decimal fx)
+    {
+        _countCts?.Cancel();
+        var from = _shownTotalCrc ?? 0;
+        if (Motion.Reduced || from == targetCrc)
+        {
+            _shownTotalCrc = targetCrc;
+            TotalText = Fmt.Money(targetCrc, cur, fx);
+            return;
+        }
+
+        var cts = _countCts = new CancellationTokenSource();
+        const double durationMs = 700;
+        var clock = Stopwatch.StartNew();
+        while (clock.Elapsed.TotalMilliseconds < durationMs)
+        {
+            var p = clock.Elapsed.TotalMilliseconds / durationMs;
+            var eased = 1 - Math.Pow(1 - p, 3); // rápido al inicio, frena al llegar
+            _shownTotalCrc = from + (targetCrc - from) * (decimal)eased;
+            TotalText = Fmt.Money(_shownTotalCrc.Value, cur, fx);
+            try { await Task.Delay(16, cts.Token); }
+            catch (OperationCanceledException) { return; }
+        }
+        _shownTotalCrc = targetCrc;
+        TotalText = Fmt.Money(targetCrc, cur, fx);
     }
 
     [RelayCommand]

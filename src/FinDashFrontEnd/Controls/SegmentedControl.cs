@@ -73,6 +73,7 @@ public class SegmentedControl : ContentView
             var tap = new TapGestureRecognizer();
             tap.Tapped += (_, _) => SelectedIndex = index;
             segment.GestureRecognizers.Add(tap);
+            HoverLift.SetIsEnabled(segment, true);
 
             Grid.SetColumn(segment, i);
             _grid.Children.Add(segment);

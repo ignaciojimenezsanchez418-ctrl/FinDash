@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FinDashFrontEnd.Helpers;
+using FinDashFrontEnd.Controls;
 using FinDashFrontEnd.Models;
 using FinDashFrontEnd.Services;
 
@@ -197,6 +198,7 @@ public partial class TransactionViewModel(IMarketService market, IPortfolioServi
             ErrorMessage = result.Error;
             return;
         }
+        await SuccessCheck.ShowAsync();
         await GoToAsync("..");
     }
 }
