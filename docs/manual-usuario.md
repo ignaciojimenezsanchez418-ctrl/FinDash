@@ -40,7 +40,11 @@ Responde de un vistazo la pregunta principal: cuánto tiene en total.
 - **Mis activos:** los activos que sigue. De cada uno se ve el precio actual o, si tiene compras registradas, cuánto vale su posición, junto con su variación en 24 horas: en verde ▲ si subió y en rojo ▼ si bajó.
 - **Campana** (arriba a la derecha): abre las alertas.
 
-Los precios se actualizan solos mientras la pantalla está abierta. Para actualizarlos en el momento, deslice la pantalla hacia abajo.
+Los precios se actualizan solos mientras la pantalla está abierta, con el intervalo elegido en Ajustes. Para actualizarlos en el momento, deslice la pantalla hacia abajo.
+
+Abajo de la lista, **"Actualizado hace…"** indica hace cuánto el servidor trajo los precios. El texto avanza solo mientras la pantalla está abierta.
+
+Cuando llegan precios nuevos, la fila de cada activo se ilumina un instante en verde si el precio subió o en rojo si bajó, y el patrimonio total cuenta hasta el valor nuevo. Si hay alertas disparadas, la campana se sacude.
 
 ## 3. Agregar activos a seguir
 
@@ -77,6 +81,10 @@ Desde Portafolio (botón **+**) o desde el detalle de un activo (**Registrar com
 
 Puede escribir los decimales con coma o con punto: `1234,5` y `1234.5` valen lo mismo.
 
+La cantidad, el precio y la comisión aceptan como máximo **8 decimales** (por ejemplo `0,00000001` de Bitcoin) y **10 cifras enteras**. La app revisa la cantidad mientras escribe; el precio y la comisión los revisa el servidor al guardar y, si no cumplen, muestra el motivo.
+
+Al guardar aparece una palomita verde de confirmación y el formulario se cierra.
+
 **Ventas:** la app muestra cuánto tiene disponible y no deja vender más de eso. Tampoco acepta una venta con fecha anterior a la compra que la respalda.
 
 **Compras pasadas en dólares:** si la fecha no es hoy, la app usa el tipo de cambio guardado de esa fecha para calcular cuánto le costó en colones.
@@ -110,7 +118,7 @@ Toque **+** en Alertas, o **Crear alerta** en el detalle de un activo:
 1. Elija el **Activo**.
 2. En **Avisar cuando el precio**, elija **Sube de** o **Baja de**.
 3. Escriba el **Monto** y elija la moneda. Las alertas del dólar van en colones; las de cripto, en USD o CRC.
-4. Toque **Guardar alerta**.
+4. Toque **Guardar alerta**. Aparece una palomita verde de confirmación.
 
 Ejemplo: "Dólar · Baja de · ₡500" avisa cuando el tipo de cambio de compra llegue a ₡500 o menos.
 
@@ -130,6 +138,7 @@ Para cambiar o borrar una alerta, tóquela en la lista. Ahí están **Guardar al
 - **Moneda principal:** Colones (₡) o Dólares ($). Cambia cómo se muestran el patrimonio, el portafolio y las gráficas.
 - **Actualizar precios cada:** 30 s, 1 min o 5 min.
 - **Apariencia:** Sistema (igual que el teléfono), Claro u Oscuro.
+- **Reducir animaciones:** quita el fondo animado, los saltos de los botones, los destellos y la vibración al tocar. Sirve si el movimiento en pantalla le molesta o para ahorrar batería.
 - **Cuenta:** el correo de la sesión.
 - **Cerrar sesión.**
 
@@ -146,6 +155,9 @@ El tipo de cambio viene de CoinGecko, que da un solo precio de mercado. Es una r
 
 **¿Por qué la gráfica del dólar tiene tan pocos puntos?**
 La fuente solo da el valor de hoy y el de ayer.
+
+**¿Qué es el fondo que se mueve?**
+Es decorativo: una red de puntos que se mueve sola y lanza una onda al abrir la pantalla, al llegar precios nuevos y al deslizar para actualizar. En Windows además sigue al mouse y hace una onda con cada clic. No cambia ningún dato. Se apaga con **Reducir animaciones** en Ajustes.
 
 **¿La app tiene acceso a mi banco o a mi exchange?**
 No. Solo conoce lo que usted registra.

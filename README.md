@@ -18,15 +18,15 @@ Proyecto final de Programación Móvil (BISI10), Universidad Latina de Costa Ric
 flowchart LR
     App["App Android<br/>.NET MAUI"] -- "REST + JWT" --> Api["API<br/>ASP.NET Core"]
     Api --> Db[("SQL Server")]
-    Api -- "cada 5 min" --> CG["CoinGecko"]
+    Api -- "cada 5 min (30 s en desarrollo)" --> CG["CoinGecko"]
 ```
 
 | Proyecto | Qué es |
 | --- | --- |
-| [`src/FinDashFrontEnd`](src/FinDashFrontEnd) | App Android en .NET MAUI (MVVM). Guarda una copia local en SQLite para funcionar sin conexión. |
+| [`src/FinDashFrontEnd`](src/FinDashFrontEnd) | App Android en .NET MAUI (MVVM). Guarda una copia local de los últimos datos (JSON en las preferencias del teléfono, `LocalCache`) para funcionar sin conexión. |
 | [`src/FinDash.Api`](src/FinDash.Api) | API REST: endpoints, JWT, EF Core con SQL Server. `PriceService` trae los precios y `AlertWorker` revisa las alertas. |
 | [`src/FinDash.Core`](src/FinDash.Core) | Lógica sin dependencias de web ni de MAUI: `PortfolioCalculator` y `AlertRuleEngine`. |
-| [`tests/FinDash.Tests`](tests/FinDash.Tests) | 71 pruebas xUnit: cálculos, alertas, lectura de CoinGecko y endpoints de la API. |
+| [`tests/FinDash.Tests`](tests/FinDash.Tests) | 79 pruebas xUnit: cálculos, alertas, lectura de CoinGecko, montos que caben en la base y endpoints de la API. |
 
 Tecnología: .NET 10 (LTS), Android 8.0 (API 26) o superior.
 
