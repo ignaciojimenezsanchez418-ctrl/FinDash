@@ -2,7 +2,9 @@
 
 Issue de la épica: [#3](https://github.com/ignaciojimenezsanchez418-ctrl/FinDash/issues/3)
 
-Incluye la conexión con CoinGecko, la obtención de precios de criptomonedas, el tipo de cambio oficial del BCCR y la actualización de datos.
+Incluye la conexión con CoinGecko, la obtención de precios de criptomonedas, el tipo de cambio USD/CRC y la actualización de datos.
+
+> **Cambio de alcance (US-206):** el tipo de cambio sale de CoinGecko (Tether en colones), no del BCCR, para tener una sola fuente externa. No es el tipo de cambio oficial.
 
 > Fuente de verdad: los issues de GitHub. Este archivo es una copia de referencia; el estado de cada historia se lleva en el tablero.
 

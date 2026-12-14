@@ -35,7 +35,7 @@ dotnet user-secrets set "Jwt:Key" "una-frase-larga-de-al-menos-32-caracteres"
 dotnet user-secrets set "CoinGecko:ApiKey" "CG-..."
 ```
 
-En App Service van como configuración: `Jwt__Key` y `CoinGecko__ApiKey`.
+En otro servidor van como variables de entorno: `Jwt__Key` y `CoinGecko__ApiKey`.
 Fuera de Development la API no arranca sin `Jwt:Key`.
 
 `Providers:Mode` decide las fuentes:
@@ -73,7 +73,7 @@ El CI falla si alguien cambia el modelo y olvida la migración.
   - Una venta que deja saldo negativo en su fecha, aunque sea con fecha anterior a la compra,
     responde 422.
 
-## Decisiones para revisar en equipo
+## Decisiones tomadas
 
 - **Tipo de cambio desde CoinGecko, no desde el BCCR:** todas las consultas externas van a
   CoinGecko. Como CoinGecko no cotiza el dólar, se usa Tether (USDT ≈ 1 USD) en colones,
@@ -82,12 +82,15 @@ El CI falla si alguien cambia el modelo y olvida la migración.
 - **CoinGecko cada 5 min**, no cada 30–60 s (D2): además del límite por minuto, el plan Demo
   tiene un tope mensual de llamadas.
 - **Transacciones en USD:** si la app manda `fxRate` > 0, se guarda ese. Si manda 0, el servidor
-  pone el tipo de cambio guardado de esa fecha. Hoy `TransactionViewModel` manda el tipo de cambio
-  de HOY aunque la fecha sea pasada, así que conviene mandar 0 cuando la fecha no es hoy.
+  pone el tipo de cambio guardado de esa fecha. La app manda el tipo de cambio actual solo cuando
+  la fecha es hoy; con fecha pasada manda 0.
 - **Alertas creadas con la condición ya cumplida** avisan una vez en la siguiente evaluación.
   Editar el activo, la condición, el umbral o la moneda la deja como nueva. Editar no la enciende
   si estaba apagada.
 
-## Pendiente
-
-- Bloque 2: clientes HTTP en la app, token en SecureStorage, caché SQLite y notificaciones.
+- **Base de datos:** SQL Server (D14). Las pruebas y el CI usan SQLite para no depender de un
+  servidor.
+- **Sin publicación en la nube:** US-604 se descartó. Para la demostración la API corre en local y
+  el emulador la ve en `http://10.0.2.2:5182`.
+- **Sin notificaciones push:** el servidor evalúa las alertas siempre, pero la app solo notifica
+  mientras está abierta o al abrirla (US-405 quedó fuera del alcance).
