@@ -11,7 +11,7 @@ public partial class SearchResultViewModel(Asset asset, bool isAdded, Func<Searc
     public Asset Asset { get; } = asset;
     public string Symbol => Asset.Symbol;
     public string Name => Asset.IsFx ? "Dólar (tipo de cambio)" : Asset.Name;
-    public string Detail => Asset.IsFx ? "USD/CRC · BCCR" : Asset.Symbol;
+    public string Detail => Asset.IsFx ? "USD/CRC · CoinGecko" : Asset.Symbol;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsNotAdded))]

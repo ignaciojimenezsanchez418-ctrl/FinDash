@@ -26,9 +26,15 @@
                 <!-- Activo -->
                 <VerticalStackLayout Spacing="6">
                     <Label Text="Activo" Style="{StaticResource FieldLabel}" />
-                    <Border Style="{StaticResource FieldBox}">
-                        <Picker ItemsSource="{Binding Assets}" SelectedItem="{Binding SelectedAsset}"
-                                Title="Elegir activo" SemanticProperties.Description="Activo" />
+                    <Border Style="{StaticResource FieldBox}" Padding="14,10,14,4">
+                        <!-- "Elegir activo" arriba, una línea fina y abajo el activo elegido: el Picker sin Title
+                             porque en Windows lo pinta pegado encima del valor. -->
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Elegir activo" Style="{StaticResource FieldLabel}" />
+                            <BoxView Style="{StaticResource Divider}" Opacity="0.7" />
+                            <Picker ItemsSource="{Binding Assets}" SelectedItem="{Binding SelectedAsset}"
+                                    SemanticProperties.Description="Activo" />
+                        </VerticalStackLayout>
                     </Border>
                     <Label Text="{Binding AvailableText}" Style="{StaticResource CaptionText}" />
                 </VerticalStackLayout>

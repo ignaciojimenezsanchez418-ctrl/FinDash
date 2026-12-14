@@ -2,16 +2,32 @@
 
 Plan oficial: **4 sprints, 25 historias planificadas y 97 puntos**, más 3 historias fuera del alcance actual. Cada historia es un issue del repositorio, enlazado como sub-issue de su épica.
 
+## Estado final (7 dic 2026)
+
+- **Terminadas:** 23 de las 25 historias planificadas. Las 3 historias Won't siguen fuera del alcance.
+- **Abiertas:**
+  - US-602: los escenarios manuales M1–M9 están en [`pruebas-sistema.md`](pruebas-sistema.md), listos para probar en el emulador.
+  - US-603: la documentación, el [README](../README.md) y el [manual de usuario](manual-usuario.md) ya están en el repositorio. Faltan el video de demostración y la presentación.
+- **Cambios de alcance:**
+  - **US-206:** el tipo de cambio USD/CRC sale de CoinGecko (Tether en colones), no del BCCR. Todas las consultas externas van a una sola fuente. No es el tipo de cambio oficial.
+  - **US-604:** se cerró sin hacer. La demostración usa la API en local con el emulador, el plan B del documento del proyecto.
+- **Decisiones que cambiaron respecto al documento del proyecto:**
+  - D1: fuente de datos, solo CoinGecko.
+  - D2: precios cada 5 min y tipo de cambio cada hora.
+  - D6: .NET 10 (LTS).
+  - D14: SQL Server, con SQLite solo en las pruebas.
+  - El detalle técnico está en [`backend.md`](backend.md).
+
 ## Épicas
 
 | Épica | Issue | Alcance |
 | --- | --- | --- |
 | E1 — Base y arquitectura | #2 | Estructura de la solución, backend, base de datos, autenticación y conexión app–API. |
-| E2 — Precios e integraciones | #3 | CoinGecko, precios de criptomonedas, tipo de cambio oficial del BCCR y actualización de datos. |
+| E2 — Precios e integraciones | #3 | CoinGecko, precios de criptomonedas, tipo de cambio USD/CRC (planificado desde el BCCR; al final, desde CoinGecko) y actualización de datos. |
 | E3 — Portafolio | #4 | Compras y ventas, patrimonio, ganancias y pérdidas, conversión CRC/USD. |
 | E4 — Alertas | #5 | Crear, editar y eliminar alertas, evaluación de umbrales y notificaciones locales. |
 | E5 — Gráficas | #6 | Gráficas históricas de activos y tipo de cambio, y distribución del portafolio. |
-| E6 — Cierre y entrega | #7 | Configuración final, publicación en la nube, pruebas, errores, documentación y presentación. |
+| E6 — Cierre y entrega | #7 | Configuración final, pruebas, errores, documentación y presentación. La publicación en la nube (US-604) se descartó. |
 
 ## Sprint 1 — Arquitectura y fundamentos (26 puntos)
 

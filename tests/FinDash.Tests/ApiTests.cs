@@ -173,6 +173,26 @@ public class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Transacciones_CantidadQueNoCabeEnLaBase_Responde400()
+    {
+        await factory.RefreshPricesAsync();
+        var client = await SignedInClientAsync();
+        var day = new DateTime(2026, 10, 1);
+
+        var tiny = await client.PostAsJsonAsync("/api/portfolio/transactions",
+            Tx("bitcoin", TxType.Buy, 0.000000001m, 90_000, Currency.USD, day, fx: 510), Json);
+        Assert.Equal(HttpStatusCode.BadRequest, tiny.StatusCode);
+        Assert.Equal("La cantidad admite como máximo 8 decimales.", await DetailAsync(tiny));
+
+        var huge = await client.PostAsJsonAsync("/api/portfolio/transactions",
+            Tx("usd", TxType.Buy, 10_000_000_000m, 510, Currency.CRC, day), Json);
+        Assert.Equal(HttpStatusCode.BadRequest, huge.StatusCode);
+        Assert.Equal("La cantidad es demasiado grande.", await DetailAsync(huge));
+
+        Assert.Empty((await client.GetFromJsonAsync<List<Transaction>>("/api/portfolio/transactions", Json))!);
+    }
+
+    [Fact]
     public async Task Transacciones_ValidacionesYPortafolio()
     {
         await factory.RefreshPricesAsync();

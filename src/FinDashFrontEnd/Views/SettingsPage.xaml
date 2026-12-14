@@ -28,6 +28,16 @@
             <VerticalStackLayout Spacing="8">
                 <Label Text="Apariencia" Style="{StaticResource FieldLabel}" />
                 <c:SegmentedControl Items="{Binding ThemeOptions}" SelectedIndex="{Binding ThemeIndex}" />
+                <Border Style="{StaticResource CardList}" Margin="0,8,0,0">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Padding="16,8,8,8">
+                        <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                            <Label Text="Reducir animaciones" Style="{StaticResource BodyText}" />
+                            <Label Text="Quita el fondo animado, los saltos y la vibración. Ahorra batería."
+                                   Style="{StaticResource CaptionText}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding ReduceMotion}" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
             </VerticalStackLayout>
 
             <Border Style="{StaticResource CardList}">

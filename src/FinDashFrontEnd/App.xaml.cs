@@ -32,8 +32,9 @@ public partial class App : Application
         shell.Navigated += (_, _) => _ = NotificationRouter.TryOpenPendingAsync();
         var window = new Window(shell) { Title = "FinDash CR" };
 #if WINDOWS
-        // En Windows se abre con tamaño de teléfono para revisar la UI.
-        window.Width = 420;
+        // En Windows se abre con tamaño de teléfono para revisar la UI. Con menos de 480 de ancho
+        // las 4 pestañas no caben arriba y Windows esconde una en el menú "..." (More).
+        window.Width = 480;
         window.Height = 880;
 #endif
         return window;

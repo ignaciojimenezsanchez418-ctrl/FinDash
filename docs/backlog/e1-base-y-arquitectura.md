@@ -25,7 +25,7 @@ Incluye la estructura de la solución, la configuración del backend, la base de
 
 - La prueba se ejecuta en los emuladores de al menos dos integrantes.
 - La aplicación consume la API local.
-- Se comprueba la conexión con SQL Server, CoinGecko y el BCCR.
+- Se comprueba la conexión con SQL Server, CoinGecko y el BCCR. (Más adelante el BCCR se reemplazó por CoinGecko; ver US-206.)
 - Se muestra una notificación de prueba.
 
 **US-107**
