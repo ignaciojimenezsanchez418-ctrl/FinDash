@@ -18,6 +18,11 @@ Plan oficial: **4 sprints, 25 historias planificadas y 97 puntos**, más 3 histo
   - D14: SQL Server, con SQLite solo en las pruebas.
   - El detalle técnico está en [`backend.md`](backend.md).
 
+### Actualización (14 dic 2026)
+
+- **US-602:** el código ya está en `main` (PR #42): pulido visual de la app (fondo animado, saltos al pasar el mouse, animaciones de entrada, opción **Reducir animaciones**), validación de que los montos caben en la base de datos, textos de CoinGecko en vez del BCCR y precios cada 30 s en desarrollo. Las pruebas automáticas suben a 79. Falta anotar el resultado de los escenarios M1–M9 en [`pruebas-sistema.md`](pruebas-sistema.md) para cerrar el issue #31.
+- **US-603:** la documentación está en `main`. Siguen pendientes el video de demostración y la presentación; el issue #32 sigue abierto.
+
 ## Épicas
 
 | Épica | Issue | Alcance |

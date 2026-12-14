@@ -12,6 +12,8 @@ Plan oficial: 4 sprints, 25 historias planificadas (97 puntos) y 3 historias fue
 
 Están terminadas 23 de las 25 historias planificadas. Siguen abiertas US-602 (pruebas del sistema) y US-603 (documentación, video y presentación). Hubo dos cambios de alcance: US-206 usa CoinGecko en vez del BCCR, y US-604 (publicación en la nube) se descartó. El detalle está en [`../planificacion.md`](../planificacion.md#estado-final-7-dic-2026).
 
+**Actualización (14 dic 2026):** el código de US-602 ya está en `main` (PR #42); falta anotar los resultados de las pruebas manuales M1–M9. De US-603 faltan el video de demostración y la presentación. Ver [`../planificacion.md`](../planificacion.md#actualización-14-dic-2026).
+
 ## Épicas
 
 | Épica | Issue | Historias planificadas | Puntos | Fuera de alcance | Archivo |

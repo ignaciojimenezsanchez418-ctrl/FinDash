@@ -12,14 +12,16 @@ dotnet test tests/FinDash.Tests
 
 Resultado en `main` el 7 dic 2026: **71 pruebas, 0 fallas.**
 
+Resultado en `main` el 14 dic 2026, después de integrar US-602: **79 pruebas, 0 fallas.**
+
 | Archivo | Qué cubre |
 | --- | --- |
-| `PortfolioCalculatorTests` | Los 9 casos de US-303: compra simple, compras múltiples, venta parcial, venta total, venta excedida, comisiones, precio cero, portafolio vacío y conversión CRC/USD. Además: compra después de venta, orden por fecha, venta con fecha anterior a la compra y ahorro en dólares. |
+| `PortfolioCalculatorTests` | Los 9 casos de US-303: compra simple, compras múltiples, venta parcial, venta total, venta excedida, comisiones, precio cero, portafolio vacío y conversión CRC/USD. Además: compra después de venta, orden por fecha, venta con fecha anterior a la compra y ahorro en dólares. Desde US-602: cantidad, precio y comisión deben caber en `decimal(18,8)` (máximo 8 decimales y 10 cifras enteras). |
 | `AlertRuleEngineTests` | Los casos de US-402: cruce hacia arriba y hacia abajo, precio que se queda arriba (no repite), cooldown, alerta apagada y rearme. |
 | `ProviderParsingTests` | Lectura de respuestas guardadas de CoinGecko (precios, historial y tipo de cambio), sin red. Límite de llamadas por minuto. |
 | `CoinGeckoResilienceTests` | Reintentos ante 429 y 5xx, y un 404 que no se reintenta. |
 | `PasswordPolicyTests` | Reglas de la contraseña. |
-| `ApiTests` | Integración de la API con `WebApplicationFactory`: registro e inicio de sesión, 401 sin token, venta excedida rechazada (M3), cada usuario ve solo sus datos (M8) y alerta que avisa una sola vez (M4). |
+| `ApiTests` | Integración de la API con `WebApplicationFactory`: registro e inicio de sesión, 401 sin token, venta excedida rechazada (M3), cada usuario ve solo sus datos (M8) y alerta que avisa una sola vez (M4). Desde US-602: una cantidad que no cabe en la base responde 400 y no se guarda. |
 | `ReviewFindingsTests` | Orden de fechas guardadas y alertas en USD sin tipo de cambio. |
 
 La app MAUI no tiene pruebas automáticas y el CI no la compila, porque necesita la carga de trabajo de Android. Por eso los escenarios de la sección 2 se prueban a mano.

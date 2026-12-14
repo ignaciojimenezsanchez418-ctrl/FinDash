@@ -27,7 +27,7 @@ Versión final · 7 dic 2026 · Describe la API tal como quedó implementada.
 
 | Método de la app | HTTP | Respuesta |
 | --- | --- | --- |
-| `Assets`, `GetAsset` | `GET /api/assets` | `Asset[]`. La app lo carga al iniciar y lo guarda en SQLite, porque estas dos propiedades son síncronas. |
+| `Assets`, `GetAsset` | `GET /api/assets` | `Asset[]`. La app lo carga al iniciar y lo guarda en su caché local (`LocalCache`: JSON en las preferencias del teléfono), porque estas dos propiedades son síncronas. |
 | `SearchAsync` | `GET /api/assets/search?q=bit` | `Asset[]` (busca en la tabla Assets, no llama a CoinGecko) |
 | `GetSnapshotAsync` | `GET /api/market/snapshot` | `MarketSnapshot` con `isOffline: false` |
 | `GetHistoryAsync` | `GET /api/market/history/{assetId}?range=Day\|Week\|Month\|Year` | `PricePoint[]` |
@@ -35,7 +35,7 @@ Versión final · 7 dic 2026 · Describe la API tal como quedó implementada.
 | `AddToWatchlistAsync` | `PUT /api/watchlist/{assetId}` | 204 |
 | `RemoveFromWatchlistAsync` | `DELETE /api/watchlist/{assetId}` | 204 |
 
-`forceRefresh` no obliga a la API a llamar a CoinGecko (RNF-02): solo hace que la app ignore su caché SQLite y pida `/api/market/snapshot`. Los precios los refresca PriceService en el servidor.
+`forceRefresh` no obliga a la API a llamar a CoinGecko (RNF-02): solo hace que la app ignore su caché local y pida `/api/market/snapshot`. Los precios los refresca PriceService en el servidor.
 
 ### IPortfolioService
 

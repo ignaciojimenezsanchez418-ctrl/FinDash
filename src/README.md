@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | [`FinDash.Api`](FinDash.Api) | API REST en ASP.NET Core: endpoints, JWT, EF Core con SQL Server, PriceService y AlertWorker. | Jorge |
 | [`FinDash.Core`](FinDash.Core) | Librería sin dependencias de web ni de MAUI: modelos, interfaces, PortfolioCalculator y AlertRuleEngine. | Ignacio |
-| [`FinDashFrontEnd`](FinDashFrontEnd) | App Android en .NET MAUI (MVVM): pantallas, navegación, cliente de la API, caché SQLite, notificaciones y gráficas. | David |
+| [`FinDashFrontEnd`](FinDashFrontEnd) | App Android en .NET MAUI (MVVM): pantallas, navegación, cliente de la API, caché local sin conexión (`LocalCache`), notificaciones y gráficas. | David |
 
 Las pruebas xUnit están en [`../tests/FinDash.Tests`](../tests/FinDash.Tests).
 

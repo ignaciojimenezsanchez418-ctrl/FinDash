@@ -7,6 +7,8 @@ Lo siguiente no se puede configurar desde el código del repositorio: lo hace el
 > ⚠️ **Importante:** el repositorio es **privado**. En una cuenta personal **GitHub Free**, las reglas de protección de ramas **no se aplican** en repositorios privados. Para que funcionen, hay que hacer una de estas cosas:
 > - Activar **GitHub Pro**, que es gratis con el **GitHub Student Developer Pack** (education.github.com/pack).
 > - Hacer el repositorio público.
+>
+> **Actualización (14 dic 2026):** el repositorio ya es **público**, así que las reglas de protección sí se aplican sin GitHub Pro.
 
 Pasos: **Settings → Rules → Rulesets → New ruleset → New branch ruleset**
 
@@ -30,7 +32,7 @@ Pasos: **Settings → Rules → Rulesets → New ruleset → New branch ruleset*
 
 ## 3. Colaboradores
 
-**Settings → Collaborators → Add people**: invita a Jorge y a David con sus cuentas de GitHub. Después, en cada historia, cambia **Assignees** al responsable. Por ahora solo están asignadas las historias de Ignacio, porque es la única cuenta conocida.
+**Settings → Collaborators → Add people**: invita a Jorge y a David con sus cuentas de GitHub. Después, en cada historia, cambia **Assignees** al responsable. Por ahora solo están asignadas las historias de Ignacio, porque es la única cuenta conocida. Cuando Jorge y David acepten la invitación, asígneles sus historias según [`planificacion.md`](planificacion.md).
 
 ## 4. GitHub Project
 
