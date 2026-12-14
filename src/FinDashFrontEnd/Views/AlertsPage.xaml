@@ -49,7 +49,7 @@
                                             <Border Style="{StaticResource Avatar}">
                                                 <Label Text="{Binding Symbol}" Style="{StaticResource AvatarText}" />
                                             </Border>
-                                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center" c:HoverLift.IsEnabled="True">
                                                 <VerticalStackLayout.GestureRecognizers>
                                                     <TapGestureRecognizer Command="{Binding OpenCommand}" />
                                                 </VerticalStackLayout.GestureRecognizers>
@@ -85,7 +85,7 @@
                                 <DataTemplate x:DataType="vm:FiredAlertRowViewModel">
                                     <VerticalStackLayout>
                                         <BoxView Style="{StaticResource Divider}" IsVisible="{Binding ShowDivider}" />
-                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,12">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,12" c:HoverLift.IsEnabled="True">
                                             <Grid.GestureRecognizers>
                                                 <TapGestureRecognizer Command="{Binding OpenCommand}" />
                                             </Grid.GestureRecognizers>

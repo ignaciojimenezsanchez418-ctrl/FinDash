@@ -27,15 +27,35 @@ public static class PortfolioCalculator
     public static decimal ToCrc(decimal amount, Transaction t) =>
         t.PriceCurrency == Currency.CRC ? amount : amount * t.FxRate;
 
+    /// <summary>Decimales que guarda la base de datos (decimal(18,8), D9).</summary>
+    public const int MaxDecimals = 8;
+
+    /// <summary>Mayor monto que cabe en decimal(18,8): 10 cifras enteras.</summary>
+    public const decimal MaxAmount = 9_999_999_999.99999999m;
+
     /// <summary>Valida los campos de una transacción. Devuelve el mensaje de error o null.</summary>
     public static string? Validate(Transaction t, DateTime today)
     {
         if (t.Quantity <= 0) return "La cantidad debe ser mayor a cero.";
+        if (CheckAmount(t.Quantity, "La cantidad") is { } quantityError) return quantityError;
         if (t.UnitPrice <= 0) return "El precio debe ser mayor a cero.";
+        if (CheckAmount(t.UnitPrice, "El precio") is { } priceError) return priceError;
         if (t.Fee < 0) return "La comisión no puede ser negativa.";
+        if (CheckAmount(t.Fee, "La comisión") is { } feeError) return feeError;
         if (t.Date.Date > today.Date) return "La fecha no puede ser futura.";
         if (t.PriceCurrency == Currency.USD && t.FxRate <= 0) return "Falta el tipo de cambio de la transacción.";
         if (t.AssetId == Asset.UsdId && t.PriceCurrency != Currency.CRC) return "Los dólares se compran y venden en colones.";
+        return null;
+    }
+
+    /// <summary>
+    /// Que el monto se pueda guardar sin cambios. Con más de 8 decimales SQL Server lo redondea
+    /// (una compra de 0,000000001 quedaría en 0), y con más de 10 cifras enteras falla al guardar.
+    /// </summary>
+    static string? CheckAmount(decimal value, string what)
+    {
+        if (decimal.Round(value, MaxDecimals) != value) return $"{what} admite como máximo {MaxDecimals} decimales.";
+        if (value > MaxAmount) return $"{what} es demasiado grande.";
         return null;
     }
 
